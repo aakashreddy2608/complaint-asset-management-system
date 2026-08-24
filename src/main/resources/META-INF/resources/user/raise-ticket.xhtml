@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:p="primefaces">
+<h:head>
+    <title>College Complaint &amp; Asset Management System - Raise a Complaint</title>
+</h:head>
+<h:body>
+    <h:form id="raiseTicketForm">
+        <p:growl id="growl" showDetail="true"/>
+
+        <p:panel header="Raise a Complaint" style="max-width:640px;margin:2rem auto;"
+                 rendered="#{empty raiseTicketBean.resultTicketId}">
+
+            <h:panelGrid columns="2" cellpadding="6">
+                <p:outputLabel value="Student / Faculty Name" for="userName"/>
+                <p:inputText id="userName" value="#{raiseTicketBean.currentUserName}"
+                             readonly="true" disabled="true" style="background:#eee;color:#555;"/>
+
+                <p:outputLabel value="Equipment Type" for="assetType"/>
+                <p:selectOneMenu id="assetType" value="#{raiseTicketBean.request.assetTypeId}">
+                    <f:selectItem itemLabel="-- Not applicable --" itemValue="" noSelectionOption="true"/>
+                    <f:selectItems value="#{raiseTicketBean.assetTypes}" var="type"
+                                   itemLabel="#{type.name}" itemValue="#{type.id}"/>
+                    <p:ajax event="change" listener="#{raiseTicketBean.onAssetTypeChange}" update="assetId assetIdHelp"/>
+                </p:selectOneMenu>
+
+                <p:outputLabel value="College Equipment" for="assetId"/>
+                <h:panelGroup>
+                    <p:selectOneMenu id="assetId" value="#{raiseTicketBean.request.assetId}"
+                                      disabled="#{empty raiseTicketBean.assets}">
+                        <f:selectItem itemLabel="-- Not applicable --" itemValue="" noSelectionOption="true"/>
+                        <f:selectItems value="#{raiseTicketBean.assets}" var="asset" itemValue="#{asset.assetId}"
+                                       itemLabel="#{asset.assetId} - #{asset.assetTypeName} - #{asset.manufacturer} #{asset.model}"/>
+                    </p:selectOneMenu>
+                    <h:outputText id="assetIdHelp" value="No equipment available for this equipment type."
+                                   style="display:block;color:#a33;font-size:0.85rem;margin-top:0.25rem;"
+                                   rendered="#{empty raiseTicketBean.assets and not empty raiseTicketBean.request.assetTypeId}"/>
+                </h:panelGroup>
+
+                <p:outputLabel value="College Department" for="department"/>
+                <p:selectOneMenu id="department" value="#{raiseTicketBean.request.departmentId}">
+                    <f:selectItem itemLabel="-- Select department --" itemValue="" noSelectionOption="true"/>
+                    <f:selectItems value="#{raiseTicketBean.departments}" var="dept"
+                                   itemLabel="#{dept.departmentName}" itemValue="#{dept.id}"/>
+                </p:selectOneMenu>
+
+                <p:outputLabel value="Location" for="location"/>
+                <p:selectOneMenu id="location" value="#{raiseTicketBean.request.location}">
+                    <f:selectItem itemLabel="-- Select location --" itemValue="" noSelectionOption="true"/>
+                    <f:selectItems value="#{raiseTicketBean.locations}" var="loc"
+                                   itemLabel="#{loc.name}" itemValue="#{loc.name}"/>
+                </p:selectOneMenu>
+
+                <p:outputLabel value="Phone Number" for="phone"/>
+                <p:inputText id="phone" value="#{raiseTicketBean.request.phone}"/>
+
+                <p:outputLabel value="Title" for="title"/>
+                <p:inputText id="title" value="#{raiseTicketBean.request.title}" required="true"/>
+
+                <p:outputLabel value="Problem Description" for="description"/>
+                <p:inputTextarea id="description" value="#{raiseTicketBean.request.description}"
+                                  rows="5" required="true"/>
+
+                <p:outputLabel value="Complaint Category" for="category"/>
+                <p:selectOneMenu id="category" value="#{raiseTicketBean.request.categoryId}">
+                    <f:selectItem itemLabel="-- Select category --" itemValue="" noSelectionOption="true"/>
+                    <f:selectItems value="#{raiseTicketBean.categories}" var="cat"
+                                   itemLabel="#{cat.name}" itemValue="#{cat.id}"/>
+                </p:selectOneMenu>
+
+                <p:outputLabel value="Priority" for="priority"/>
+                <p:selectOneMenu id="priority" value="#{raiseTicketBean.request.priority}">
+                    <f:selectItems value="#{raiseTicketBean.priorities}"/>
+                </p:selectOneMenu>
+            </h:panelGrid>
+
+            <p:commandButton value="Submit Complaint" action="#{raiseTicketBean.submit}"
+                              update="@form growl" style="margin-top:1rem;"/>
+        </p:panel>
+
+        <p:panel header="Complaint Raised Successfully" style="max-width:640px;margin:2rem auto;"
+                 rendered="#{not empty raiseTicketBean.resultTicketId}">
+            <p>Your Complaint ID:</p>
+            <h2>#{raiseTicketBean.resultTicketId}</h2>
+            <p>This Complaint ID is the reference for tracking your complaint.</p>
+            <p><a href="/user/dashboard.xhtml">Back to my dashboard</a></p>
+        </p:panel>
+    </h:form>
+</h:body>
+</html>

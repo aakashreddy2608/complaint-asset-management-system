@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:p="primefaces"
+      xmlns:ui="jakarta.faces.facelets">
+<h:head>
+    <title>College Complaint &amp; Asset Management - Equipment / Assets</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #f4f6f8; }
+        .page { max-width: 1100px; margin: 1.5rem auto; }
+        .admin-nav { max-width: 1100px; margin: 0 auto; padding: 0.75rem 0; }
+        .admin-nav a { margin-right: 1rem; color: #2f6fed; text-decoration: none; font-size: 0.9rem; }
+        .history-entry { background: #fff; border-radius: 6px; padding: .5rem .75rem; margin-bottom: .4rem; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+    </style>
+</h:head>
+<h:body>
+    <div class="admin-nav">
+        <a href="/admin/dashboard.xhtml">Dashboard</a>
+        <a href="/admin/users.xhtml">Students / Faculty</a>
+        <a href="/admin/departments.xhtml">College Departments</a>
+        <a href="/admin/categories.xhtml">Complaint Categories</a>
+        <a href="/admin/asset-types.xhtml">Equipment Types</a>
+        <a href="/admin/locations.xhtml">Locations</a>
+        <a href="/admin/assets.xhtml">Equipment / Assets</a>
+        <a href="/admin/sla-rules.xhtml">SLA Rules</a>
+        <a href="/admin/tickets.xhtml">Complaints</a>
+        <a href="/admin/reports.xhtml">Reports</a>
+        <a href="/admin/audit.xhtml">Audit Logs</a>
+        <a href="/admin/notifications.xhtml">Notifications</a>
+        <a href="/admin/settings.xhtml">Settings</a>
+        <a href="/logout">Logout</a>
+    </div>
+
+    <div class="page">
+        <h:form id="assetsForm">
+            <input type="hidden" name="editId" value="#{adminAssetsBean.editId}"/>
+            <p:growl id="growl" showDetail="true"/>
+
+            <p:panel header="College Equipment / Assets">
+                <p:dataTable value="#{adminAssetsBean.assets}" var="a" emptyMessage="No equipment registered yet.">
+                    <p:column headerText="Equipment ID"><h:outputText value="#{a.assetId}"/></p:column>
+                    <p:column headerText="Type"><h:outputText value="#{a.assetTypeName}"/></p:column>
+                    <p:column headerText="Serial"><h:outputText value="#{a.serialNumber}"/></p:column>
+                    <p:column headerText="Manufacturer / Model">
+                        <h:outputText value="#{a.manufacturer} #{a.model}"/>
+                    </p:column>
+                    <p:column headerText="Department"><h:outputText value="#{a.departmentName}"/></p:column>
+                    <p:column headerText="Assigned To"><h:outputText value="#{a.assignedUserName}"/></p:column>
+                    <p:column headerText="Status"><h:outputText value="#{a.currentStatus}"/></p:column>
+                    <p:column headerText="Action">
+                        <h:link value="Edit / View" outcome="assets"><f:param name="editId" value="#{a.id}"/></h:link>
+                    </p:column>
+                </p:dataTable>
+            </p:panel>
+
+            <p:panel header="#{adminAssetsBean.editing ? 'Edit Equipment' : 'Register Equipment'}" style="margin-top:1.5rem;">
+                <h:panelGrid columns="2" cellpadding="6">
+                    <p:outputLabel value="Equipment ID (tag)"/>
+                    <p:inputText value="#{adminAssetsBean.draft.assetId}" placeholder="e.g. CSE-LAB-PC-001"/>
+                    <p:outputLabel value="Equipment Type"/>
+                    <p:selectOneMenu value="#{adminAssetsBean.draft.assetTypeId}">
+                        <f:selectItem itemLabel="-- Select --" itemValue="" noSelectionOption="true"/>
+                        <f:selectItems value="#{adminAssetsBean.assetTypes}" var="t" itemLabel="#{t.name}" itemValue="#{t.id}"/>
+                    </p:selectOneMenu>
+                    <p:outputLabel value="Serial Number"/>
+                    <p:inputText value="#{adminAssetsBean.draft.serialNumber}"/>
+                    <p:outputLabel value="Manufacturer"/>
+                    <p:inputText value="#{adminAssetsBean.draft.manufacturer}"/>
+                    <p:outputLabel value="Model"/>
+                    <p:inputText value="#{adminAssetsBean.draft.model}"/>
+                    <p:outputLabel value="Department"/>
+                    <p:selectOneMenu value="#{adminAssetsBean.draft.departmentId}">
+                        <f:selectItem itemLabel="-- None --" itemValue="" noSelectionOption="true"/>
+                        <f:selectItems value="#{adminAssetsBean.departments}" var="dept"
+                                       itemLabel="#{dept.departmentName}" itemValue="#{dept.id}"/>
+                    </p:selectOneMenu>
+                    <p:outputLabel value="Location"/>
+                    <p:inputText value="#{adminAssetsBean.draft.location}"/>
+                    <p:outputLabel value="Status"/>
+                    <p:selectOneMenu value="#{adminAssetsBean.draft.currentStatus}">
+                        <f:selectItem itemLabel="-- Select --" itemValue="#{null}" noSelectionOption="true"/>
+                        <f:selectItems value="#{adminAssetsBean.statuses}"/>
+                    </p:selectOneMenu>
+                </h:panelGrid>
+                <p:commandButton value="Save" action="#{adminAssetsBean.save}" ajax="false" style="margin-top:.75rem;"/>
+                <p:commandButton value="Cancel / New" action="#{adminAssetsBean.cancelEdit}" ajax="false" immediate="true"
+                                  style="margin-left:.5rem;margin-top:.75rem;"/>
+            </p:panel>
+
+            <p:panel header="Complaint History for this Equipment" style="margin-top:1.5rem;" rendered="#{adminAssetsBean.editing and not empty adminAssetsBean.ticketHistory}">
+                <ui:repeat value="#{adminAssetsBean.ticketHistory}" var="t">
+                    <div class="history-entry">
+                        <strong>#{t.ticketId}</strong> - #{t.title} (#{t.status}) - #{t.createdAt}
+                    </div>
+                </ui:repeat>
+            </p:panel>
+        </h:form>
+    </div>
+</h:body>
+</html>

@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:p="primefaces">
+<h:head>
+    <title>College Complaint &amp; Asset Management - Technician Notifications</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #f4f6f8; }
+        .page { max-width: 960px; margin: 1.5rem auto; }
+        .tech-nav { max-width: 960px; margin: 0 auto; padding: 0.75rem 0; }
+        .tech-nav a { margin-right: 1rem; color: #2f6fed; text-decoration: none; font-size: 0.9rem; }
+        .unread-row { font-weight: 600; background: #eef4ff; }
+    </style>
+</h:head>
+<h:body>
+    <div class="tech-nav">
+        <a href="/technician/dashboard.xhtml">Dashboard</a>
+        <a href="/technician/tickets.xhtml">My Complaints</a>
+        <a href="/technician/notifications.xhtml">Notifications</a>
+        <a href="/logout">Logout</a>
+    </div>
+
+    <div class="page">
+        <h:form id="notifForm">
+            <p:growl id="growl" showDetail="true"/>
+
+            <p:panel header="Notifications (#{notificationsBean.unreadCount} unread)">
+                <p:commandButton value="Mark All Read" action="#{notificationsBean.markAllRead}" ajax="false" style="margin-bottom:1rem;"/>
+
+                <p:dataTable value="#{notificationsBean.notifications}" var="n" emptyMessage="No notifications yet."
+                             rowStyleClass="#{n.read ? '' : 'unread-row'}">
+                    <p:column headerText="Title"><h:outputText value="#{n.title}"/></p:column>
+                    <p:column headerText="Message"><h:outputText value="#{n.message}"/></p:column>
+                    <p:column headerText="Complaint">
+                        <h:outputLink value="/technician/ticket-details.xhtml" rendered="#{not empty n.ticketId}">
+                            <f:param name="ticketId" value="#{n.ticketId}"/>
+                            #{n.ticketId}
+                        </h:outputLink>
+                    </p:column>
+                    <p:column headerText="Created"><h:outputText value="#{n.createdAt}"/></p:column>
+                    <p:column headerText="Action">
+                        <p:commandButton value="Mark Read" ajax="false" rendered="#{not n.read}"
+                                          action="#{notificationsBean.markRead(n.id)}"/>
+                    </p:column>
+                </p:dataTable>
+            </p:panel>
+        </h:form>
+    </div>
+</h:body>
+</html>

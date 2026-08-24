@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:p="primefaces"
+      xmlns:ui="jakarta.faces.facelets">
+<f:metadata>
+    <f:viewParam name="page" value="#{adminTicketsBean.page}"/>
+    <f:viewParam name="status" value="#{adminTicketsBean.status}"/>
+    <f:viewParam name="departmentId" value="#{adminTicketsBean.departmentId}"/>
+    <f:viewParam name="search" value="#{adminTicketsBean.search}"/>
+    <f:event type="preRenderView" listener="#{adminTicketsBean.load}"/>
+</f:metadata>
+<h:head>
+    <title>College Complaint &amp; Asset Management - All Complaints</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #f4f6f8; }
+        .page { max-width: 1200px; margin: 1.5rem auto; }
+        .admin-nav { max-width: 1200px; margin: 0 auto; padding: 0.75rem 0; }
+        .admin-nav a { margin-right: 1rem; color: #2f6fed; text-decoration: none; font-size: 0.9rem; }
+        .filters { margin-bottom: 1rem; }
+        .filters a { margin-right: 0.75rem; color: #2f6fed; text-decoration: none; font-size: 0.9rem; }
+        .pager { margin-top: 1rem; font-size: 0.9rem; }
+        .pager a { margin-right: 1rem; color: #2f6fed; text-decoration: none; }
+        .sla-WITHIN_SLA { color: #2e7d32; font-weight: 600; }
+        .sla-AT_RISK { color: #b8860b; font-weight: 600; }
+        .sla-BREACHED { color: #a33; font-weight: 600; }
+    </style>
+</h:head>
+<h:body>
+    <div class="admin-nav">
+        <a href="/admin/dashboard.xhtml">Dashboard</a>
+        <a href="/admin/users.xhtml">Students / Faculty</a>
+        <a href="/admin/departments.xhtml">College Departments</a>
+        <a href="/admin/categories.xhtml">Complaint Categories</a>
+        <a href="/admin/asset-types.xhtml">Equipment Types</a>
+        <a href="/admin/locations.xhtml">Locations</a>
+        <a href="/admin/assets.xhtml">Equipment / Assets</a>
+        <a href="/admin/sla-rules.xhtml">SLA Rules</a>
+        <a href="/admin/tickets.xhtml">Complaints</a>
+        <a href="/admin/reports.xhtml">Reports</a>
+        <a href="/admin/audit.xhtml">Audit Logs</a>
+        <a href="/admin/notifications.xhtml">Notifications</a>
+        <a href="/admin/settings.xhtml">Settings</a>
+        <a href="/logout">Logout</a>
+    </div>
+
+    <div class="page">
+        <p:panel header="All Complaints (System-Wide)">
+            <h:form id="searchForm">
+                <p:inputText value="#{adminTicketsBean.search}" placeholder="Search Complaint ID"/>
+                <p:commandButton value="Search" ajax="false" action="tickets?faces-redirect=true">
+                    <f:param name="search" value="#{adminTicketsBean.search}"/>
+                </p:commandButton>
+            </h:form>
+
+            <div class="filters">
+                <h:link value="All Departments" outcome="tickets"><f:param name="page" value="0"/></h:link>
+                <ui:repeat value="#{adminTicketsBean.departments}" var="dept">
+                    <h:link value="#{dept.departmentName}" outcome="tickets">
+                        <f:param name="page" value="0"/><f:param name="departmentId" value="#{dept.id}"/>
+                    </h:link>
+                </ui:repeat>
+            </div>
+            <div class="filters">
+                <h:link value="All Status" outcome="tickets"><f:param name="page" value="0"/></h:link>
+                <h:link value="New" outcome="tickets"><f:param name="page" value="0"/><f:param name="status" value="NEW"/></h:link>
+                <h:link value="In Progress" outcome="tickets"><f:param name="page" value="0"/><f:param name="status" value="IN_PROGRESS"/></h:link>
+                <h:link value="Resolved" outcome="tickets"><f:param name="page" value="0"/><f:param name="status" value="RESOLVED"/></h:link>
+                <h:link value="Closed" outcome="tickets"><f:param name="page" value="0"/><f:param name="status" value="CLOSED"/></h:link>
+                <h:link value="Cancelled" outcome="tickets"><f:param name="page" value="0"/><f:param name="status" value="CANCELLED"/></h:link>
+            </div>
+
+            <p:dataTable value="#{adminTicketsBean.tickets}" var="t" emptyMessage="No complaints found.">
+                <p:column headerText="Complaint ID"><h:outputText value="#{t.ticketId}"/></p:column>
+                <p:column headerText="Title"><h:outputText value="#{t.title}"/></p:column>
+                <p:column headerText="Student / Faculty"><h:outputText value="#{t.userName}"/></p:column>
+                <p:column headerText="Department"><h:outputText value="#{t.departmentName}"/></p:column>
+                <p:column headerText="Category"><h:outputText value="#{t.categoryName}"/></p:column>
+                <p:column headerText="Priority"><h:outputText value="#{t.priority}"/></p:column>
+                <p:column headerText="Status"><h:outputText value="#{t.status}"/></p:column>
+                <p:column headerText="SLA"><h:outputText value="#{t.slaStatus}" styleClass="sla-#{t.slaStatus}"/></p:column>
+                <p:column headerText="Created"><h:outputText value="#{t.createdAt}"/></p:column>
+                <p:column headerText="Action">
+                    <h:link value="View" outcome="ticket-details"><f:param name="ticketId" value="#{t.ticketId}"/></h:link>
+                </p:column>
+            </p:dataTable>
+
+            <div class="pager">
+                <h:outputText value="Page #{adminTicketsBean.page + 1} of #{adminTicketsBean.totalPages} (#{adminTicketsBean.totalElements} complaints)"/>
+                <br/>
+                <h:link value="Previous" outcome="tickets" rendered="#{adminTicketsBean.hasPrevious}">
+                    <f:param name="page" value="#{adminTicketsBean.page - 1}"/>
+                    <f:param name="status" value="#{adminTicketsBean.status}"/>
+                    <f:param name="departmentId" value="#{adminTicketsBean.departmentId}"/>
+                </h:link>
+                <h:link value="Next" outcome="tickets" rendered="#{adminTicketsBean.hasNext}">
+                    <f:param name="page" value="#{adminTicketsBean.page + 1}"/>
+                    <f:param name="status" value="#{adminTicketsBean.status}"/>
+                    <f:param name="departmentId" value="#{adminTicketsBean.departmentId}"/>
+                </h:link>
+            </div>
+        </p:panel>
+    </div>
+</h:body>
+</html>

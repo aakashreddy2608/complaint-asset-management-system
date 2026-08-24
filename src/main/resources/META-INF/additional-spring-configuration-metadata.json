@@ -1,0 +1,16 @@
+{
+  "properties": [
+    {
+      "name": "sla.at-risk-threshold",
+      "type": "java.lang.Double",
+      "description": "Fraction of a ticket's resolution SLA window that must elapse (without breaching) before it is considered AT_RISK. See SlaService.calculateStatus.",
+      "defaultValue": 0.8
+    },
+    {
+      "name": "sla.scheduler.interval-ms",
+      "type": "java.lang.Long",
+      "description": "How often the background SLA monitoring sweep runs, in milliseconds. See SlaSchedulerService.",
+      "defaultValue": 60000
+    }
+  ]
+}

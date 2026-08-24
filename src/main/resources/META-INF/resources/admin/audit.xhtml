@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:p="primefaces">
+<f:metadata>
+    <f:viewParam name="page" value="#{adminAuditBean.page}"/>
+    <f:viewParam name="entityType" value="#{adminAuditBean.entityType}"/>
+    <f:event type="preRenderView" listener="#{adminAuditBean.load}"/>
+</f:metadata>
+<h:head>
+    <title>College Complaint &amp; Asset Management - Audit Logs</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #f4f6f8; }
+        .page { max-width: 1100px; margin: 1.5rem auto; }
+        .admin-nav { max-width: 1100px; margin: 0 auto; padding: 0.75rem 0; }
+        .admin-nav a { margin-right: 1rem; color: #2f6fed; text-decoration: none; font-size: 0.9rem; }
+        .filters a { margin-right: .75rem; color: #2f6fed; text-decoration: none; font-size: 0.9rem; }
+        .pager a { margin-right: 1rem; color: #2f6fed; text-decoration: none; }
+    </style>
+</h:head>
+<h:body>
+    <div class="admin-nav">
+        <a href="/admin/dashboard.xhtml">Dashboard</a>
+        <a href="/admin/users.xhtml">Students / Faculty</a>
+        <a href="/admin/departments.xhtml">College Departments</a>
+        <a href="/admin/categories.xhtml">Complaint Categories</a>
+        <a href="/admin/asset-types.xhtml">Equipment Types</a>
+        <a href="/admin/locations.xhtml">Locations</a>
+        <a href="/admin/assets.xhtml">Equipment / Assets</a>
+        <a href="/admin/sla-rules.xhtml">SLA Rules</a>
+        <a href="/admin/tickets.xhtml">Complaints</a>
+        <a href="/admin/reports.xhtml">Reports</a>
+        <a href="/admin/audit.xhtml">Audit Logs</a>
+        <a href="/admin/notifications.xhtml">Notifications</a>
+        <a href="/admin/settings.xhtml">Settings</a>
+        <a href="/logout">Logout</a>
+    </div>
+
+    <div class="page">
+        <p:panel header="Audit Log (non-complaint administrative actions)">
+            <p>Complaint lifecycle events (assignment, status, resolution, etc.) are recorded in each complaint's own history - see Complaints &#8594; complaint details.</p>
+            <div class="filters">
+                <h:link value="All" outcome="audit"><f:param name="page" value="0"/></h:link>
+                <h:link value="Students / Faculty" outcome="audit"><f:param name="page" value="0"/><f:param name="entityType" value="USER"/></h:link>
+                <h:link value="College Departments" outcome="audit"><f:param name="page" value="0"/><f:param name="entityType" value="DEPARTMENT"/></h:link>
+                <h:link value="Complaint Categories" outcome="audit"><f:param name="page" value="0"/><f:param name="entityType" value="CATEGORY"/></h:link>
+                <h:link value="Equipment Types" outcome="audit"><f:param name="page" value="0"/><f:param name="entityType" value="ASSET_TYPE"/></h:link>
+                <h:link value="Locations" outcome="audit"><f:param name="page" value="0"/><f:param name="entityType" value="LOCATION"/></h:link>
+                <h:link value="Equipment / Assets" outcome="audit"><f:param name="page" value="0"/><f:param name="entityType" value="ASSET"/></h:link>
+                <h:link value="SLA Rules" outcome="audit"><f:param name="page" value="0"/><f:param name="entityType" value="SLA_RULE"/></h:link>
+                <h:link value="System Config" outcome="audit"><f:param name="page" value="0"/><f:param name="entityType" value="SYSTEM_CONFIG"/></h:link>
+            </div>
+
+            <p:dataTable value="#{adminAuditBean.entries}" var="e" emptyMessage="No audit entries yet.">
+                <p:column headerText="Action"><h:outputText value="#{e.action}"/></p:column>
+                <p:column headerText="Entity Type"><h:outputText value="#{e.entityType}"/></p:column>
+                <p:column headerText="Entity ID"><h:outputText value="#{e.entityId}"/></p:column>
+                <p:column headerText="Previous"><h:outputText value="#{e.previousValue}"/></p:column>
+                <p:column headerText="New"><h:outputText value="#{e.newValue}"/></p:column>
+                <p:column headerText="Details"><h:outputText value="#{e.details}"/></p:column>
+                <p:column headerText="Performed By"><h:outputText value="#{e.performedBy} (#{e.performedByRole})"/></p:column>
+                <p:column headerText="Timestamp"><h:outputText value="#{e.timestamp}"/></p:column>
+            </p:dataTable>
+
+            <div class="pager" style="margin-top:1rem;">
+                <h:outputText value="Page #{adminAuditBean.page + 1} of #{adminAuditBean.totalPages} (#{adminAuditBean.totalElements} entries)"/>
+                <br/>
+                <h:link value="Previous" outcome="audit" rendered="#{adminAuditBean.hasPrevious}">
+                    <f:param name="page" value="#{adminAuditBean.page - 1}"/><f:param name="entityType" value="#{adminAuditBean.entityType}"/>
+                </h:link>
+                <h:link value="Next" outcome="audit" rendered="#{adminAuditBean.hasNext}">
+                    <f:param name="page" value="#{adminAuditBean.page + 1}"/><f:param name="entityType" value="#{adminAuditBean.entityType}"/>
+                </h:link>
+            </div>
+        </p:panel>
+    </div>
+</h:body>
+</html>

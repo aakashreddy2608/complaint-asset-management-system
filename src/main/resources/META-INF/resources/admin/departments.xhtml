@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:p="primefaces">
+<h:head>
+    <title>College Complaint &amp; Asset Management - College Departments</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #f4f6f8; }
+        .page { max-width: 1000px; margin: 1.5rem auto; }
+        .admin-nav { max-width: 1000px; margin: 0 auto; padding: 0.75rem 0; }
+        .admin-nav a { margin-right: 1rem; color: #2f6fed; text-decoration: none; font-size: 0.9rem; }
+        .inactive-row { color: #999; }
+    </style>
+</h:head>
+<h:body>
+    <div class="admin-nav">
+        <a href="/admin/dashboard.xhtml">Dashboard</a>
+        <a href="/admin/users.xhtml">Students / Faculty</a>
+        <a href="/admin/departments.xhtml">College Departments</a>
+        <a href="/admin/categories.xhtml">Complaint Categories</a>
+        <a href="/admin/asset-types.xhtml">Equipment Types</a>
+        <a href="/admin/locations.xhtml">Locations</a>
+        <a href="/admin/assets.xhtml">Equipment / Assets</a>
+        <a href="/admin/sla-rules.xhtml">SLA Rules</a>
+        <a href="/admin/tickets.xhtml">Complaints</a>
+        <a href="/admin/reports.xhtml">Reports</a>
+        <a href="/admin/audit.xhtml">Audit Logs</a>
+        <a href="/admin/notifications.xhtml">Notifications</a>
+        <a href="/admin/settings.xhtml">Settings</a>
+        <a href="/logout">Logout</a>
+    </div>
+
+    <div class="page">
+        <h:form id="deptForm">
+            <input type="hidden" name="editId" value="#{adminDepartmentsBean.editId}"/>
+            <p:growl id="growl" showDetail="true"/>
+
+            <p:panel header="College Departments">
+                <p:dataTable value="#{adminDepartmentsBean.departments}" var="d" emptyMessage="No departments yet.">
+                    <p:column headerText="Code"><h:outputText value="#{d.departmentCode}"/></p:column>
+                    <p:column headerText="Name"><h:outputText value="#{d.departmentName}"/></p:column>
+                    <p:column headerText="Description"><h:outputText value="#{d.description}"/></p:column>
+                    <p:column headerText="Active"><h:outputText value="#{d.active}"/></p:column>
+                    <p:column headerText="Action">
+                        <h:link value="Edit" outcome="departments"><f:param name="editId" value="#{d.id}"/></h:link>
+                        <p:commandButton value="#{d.active ? 'Deactivate' : 'Activate'}" ajax="false"
+                                          action="#{adminDepartmentsBean.toggleActive(d.id)}" style="margin-left:.5rem;"/>
+                    </p:column>
+                </p:dataTable>
+            </p:panel>
+
+            <p:panel header="#{adminDepartmentsBean.editing ? 'Edit Department' : 'Create Department'}" style="margin-top:1.5rem;">
+                <h:panelGrid columns="2" cellpadding="6">
+                    <p:outputLabel value="Code"/>
+                    <p:inputText value="#{adminDepartmentsBean.draft.departmentCode}"/>
+                    <p:outputLabel value="Name"/>
+                    <p:inputText value="#{adminDepartmentsBean.draft.departmentName}"/>
+                    <p:outputLabel value="Description"/>
+                    <p:inputText value="#{adminDepartmentsBean.draft.description}"/>
+                </h:panelGrid>
+                <p:commandButton value="Save" action="#{adminDepartmentsBean.save}" ajax="false" style="margin-top:.75rem;"/>
+                <p:commandButton value="Cancel / New" action="#{adminDepartmentsBean.cancelEdit}" ajax="false"
+                                  style="margin-left:.5rem;margin-top:.75rem;" immediate="true"/>
+            </p:panel>
+        </h:form>
+    </div>
+</h:body>
+</html>

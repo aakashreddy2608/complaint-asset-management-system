@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:p="primefaces">
+<f:metadata>
+    <f:viewParam name="page" value="#{myTicketsBean.page}"/>
+    <f:viewParam name="status" value="#{myTicketsBean.status}"/>
+    <f:event type="preRenderView" listener="#{myTicketsBean.load}"/>
+</f:metadata>
+<h:head>
+    <title>College Complaint &amp; Asset Management - My Complaints</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #f4f6f8; }
+        .page { max-width: 1100px; margin: 2rem auto; }
+        .filters { margin-bottom: 1rem; }
+        .filters a { margin-right: 0.75rem; color: #2f6fed; text-decoration: none; font-size: 0.9rem; }
+        .filters a.active { font-weight: 600; text-decoration: underline; }
+        .pager { margin-top: 1rem; font-size: 0.9rem; color: #33404d; }
+        .pager a { margin-right: 1rem; color: #2f6fed; text-decoration: none; }
+        .footer-link { text-align: center; margin-top: 1.5rem; }
+    </style>
+</h:head>
+<h:body>
+    <div class="page">
+        <p:panel header="My Complaints">
+            <div class="filters">
+                <h:link value="All" outcome="my-tickets" styleClass="#{empty myTicketsBean.status ? 'active' : ''}">
+                    <f:param name="page" value="0"/>
+                </h:link>
+                <h:link value="New" outcome="my-tickets">
+                    <f:param name="page" value="0"/><f:param name="status" value="NEW"/>
+                </h:link>
+                <h:link value="Assigned" outcome="my-tickets">
+                    <f:param name="page" value="0"/><f:param name="status" value="ASSIGNED"/>
+                </h:link>
+                <h:link value="In Progress" outcome="my-tickets">
+                    <f:param name="page" value="0"/><f:param name="status" value="IN_PROGRESS"/>
+                </h:link>
+                <h:link value="Waiting for Me" outcome="my-tickets">
+                    <f:param name="page" value="0"/><f:param name="status" value="WAITING_FOR_USER"/>
+                </h:link>
+                <h:link value="Resolved" outcome="my-tickets">
+                    <f:param name="page" value="0"/><f:param name="status" value="RESOLVED"/>
+                </h:link>
+                <h:link value="Closed" outcome="my-tickets">
+                    <f:param name="page" value="0"/><f:param name="status" value="CLOSED"/>
+                </h:link>
+                <h:link value="Reopened" outcome="my-tickets">
+                    <f:param name="page" value="0"/><f:param name="status" value="REOPENED"/>
+                </h:link>
+            </div>
+
+            <p:dataTable value="#{myTicketsBean.tickets}" var="t" emptyMessage="No complaints found.">
+                <p:column headerText="Complaint ID">
+                    <h:outputText value="#{t.ticketId}"/>
+                </p:column>
+                <p:column headerText="Title">
+                    <h:outputText value="#{t.title}"/>
+                </p:column>
+                <p:column headerText="Category">
+                    <h:outputText value="#{t.categoryName}"/>
+                </p:column>
+                <p:column headerText="Priority">
+                    <h:outputText value="#{t.priority}"/>
+                </p:column>
+                <p:column headerText="Status">
+                    <h:outputText value="#{t.status}"/>
+                </p:column>
+                <p:column headerText="Equipment ID">
+                    <h:outputText value="#{t.assetId}"/>
+                </p:column>
+                <p:column headerText="Created">
+                    <h:outputText value="#{t.createdAt}"/>
+                </p:column>
+                <p:column headerText="Last Updated">
+                    <h:outputText value="#{t.updatedAt}"/>
+                </p:column>
+                <p:column headerText="Action">
+                    <h:link value="View" outcome="ticket-details">
+                        <f:param name="ticketId" value="#{t.ticketId}"/>
+                    </h:link>
+                </p:column>
+            </p:dataTable>
+
+            <div class="pager">
+                <h:outputText value="Page #{myTicketsBean.page + 1} of #{myTicketsBean.totalPages} (#{myTicketsBean.totalElements} complaints)"/>
+                <br/>
+                <h:link value="Previous" outcome="my-tickets" rendered="#{myTicketsBean.hasPrevious}">
+                    <f:param name="page" value="#{myTicketsBean.page - 1}"/>
+                    <f:param name="status" value="#{myTicketsBean.status}"/>
+                </h:link>
+                <h:link value="Next" outcome="my-tickets" rendered="#{myTicketsBean.hasNext}">
+                    <f:param name="page" value="#{myTicketsBean.page + 1}"/>
+                    <f:param name="status" value="#{myTicketsBean.status}"/>
+                </h:link>
+            </div>
+        </p:panel>
+
+        <p class="footer-link"><a href="/user/dashboard.xhtml">Back to dashboard</a></p>
+    </div>
+</h:body>
+</html>

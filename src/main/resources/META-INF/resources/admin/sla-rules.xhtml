@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:p="primefaces">
+<h:head>
+    <title>College Complaint &amp; Asset Management - SLA Rules</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #f4f6f8; }
+        .page { max-width: 900px; margin: 1.5rem auto; }
+        .admin-nav { max-width: 900px; margin: 0 auto; padding: 0.75rem 0; }
+        .admin-nav a { margin-right: 1rem; color: #2f6fed; text-decoration: none; font-size: 0.9rem; }
+    </style>
+</h:head>
+<h:body>
+    <div class="admin-nav">
+        <a href="/admin/dashboard.xhtml">Dashboard</a>
+        <a href="/admin/users.xhtml">Students / Faculty</a>
+        <a href="/admin/departments.xhtml">College Departments</a>
+        <a href="/admin/categories.xhtml">Complaint Categories</a>
+        <a href="/admin/asset-types.xhtml">Equipment Types</a>
+        <a href="/admin/locations.xhtml">Locations</a>
+        <a href="/admin/assets.xhtml">Equipment / Assets</a>
+        <a href="/admin/sla-rules.xhtml">SLA Rules</a>
+        <a href="/admin/tickets.xhtml">Complaints</a>
+        <a href="/admin/reports.xhtml">Reports</a>
+        <a href="/admin/audit.xhtml">Audit Logs</a>
+        <a href="/admin/notifications.xhtml">Notifications</a>
+        <a href="/admin/settings.xhtml">Settings</a>
+        <a href="/logout">Logout</a>
+    </div>
+
+    <div class="page">
+        <h:form id="slaForm">
+            <p:growl id="growl" showDetail="true"/>
+
+            <p:panel header="SLA Rules (Expected Resolution Time)">
+                <p>One rule per priority (response/resolution minutes are college-configurable sample values, not fixed rules). Response time must be less than resolution time. CRITICAL = very urgent, HIGH = urgent, MEDIUM = normal, LOW = low urgency.</p>
+                <p:dataTable value="#{adminSlaRulesBean.rows}" var="row">
+                    <p:column headerText="Priority"><h:outputText value="#{row.priority}"/></p:column>
+                    <p:column headerText="Response (minutes)">
+                        <p:inputText value="#{row.responseTimeMinutes}" size="6"/>
+                    </p:column>
+                    <p:column headerText="Resolution (minutes)">
+                        <p:inputText value="#{row.resolutionTimeMinutes}" size="6"/>
+                    </p:column>
+                    <p:column headerText="Active">
+                        <p:selectBooleanCheckbox value="#{row.active}"/>
+                    </p:column>
+                </p:dataTable>
+                <p:commandButton value="Save Changes" action="#{adminSlaRulesBean.saveAll}" ajax="false" style="margin-top:1rem;"/>
+            </p:panel>
+        </h:form>
+    </div>
+</h:body>
+</html>

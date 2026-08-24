@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:p="primefaces">
+<h:head>
+    <title>College Complaint &amp; Asset Management - Technician Dashboard</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #f4f6f8; }
+        .page { max-width: 1000px; margin: 1.5rem auto; }
+        .tech-nav { max-width: 1000px; margin: 0 auto; padding: 0.75rem 0; }
+        .tech-nav a { margin-right: 1rem; color: #2f6fed; text-decoration: none; font-size: 0.9rem; }
+        .stat-grid { display: flex; flex-wrap: wrap; gap: 1rem; margin: 1rem 0 1.5rem; }
+        .stat-card {
+            flex: 1 1 120px;
+            background: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            padding: 1rem;
+            text-align: center;
+        }
+        .stat-card .value { font-size: 1.75rem; font-weight: 600; color: #1f2d3d; }
+        .stat-card .label { font-size: 0.8rem; color: #6b7785; margin-top: 0.25rem; }
+        .stat-card.risk .value { color: #b8860b; }
+        .stat-card.breach .value { color: #a33; }
+        .actions a {
+            display: inline-block;
+            margin-right: 0.5rem;
+            padding: 0.55rem 1rem;
+            background: #2f6fed;
+            color: #fff;
+            border-radius: 4px;
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+        .search-row { display: flex; gap: 0.5rem; align-items: center; }
+    </style>
+</h:head>
+<h:body>
+    <div class="tech-nav">
+        <a href="/technician/dashboard.xhtml">Dashboard</a>
+        <a href="/technician/tickets.xhtml">My Complaints</a>
+        <a href="/technician/notifications.xhtml">Notifications</a>
+        <a href="/logout">Logout</a>
+    </div>
+
+    <div class="page">
+        <p:panel header="My Complaint Overview">
+            <div class="stat-grid">
+                <div class="stat-card">
+                    <div class="value">#{technicianDashboardBean.statistics.total}</div>
+                    <div class="label">Total Assigned</div>
+                </div>
+                <div class="stat-card">
+                    <div class="value">#{technicianDashboardBean.statistics.assigned}</div>
+                    <div class="label">New / Assigned</div>
+                </div>
+                <div class="stat-card">
+                    <div class="value">#{technicianDashboardBean.statistics.inProgress}</div>
+                    <div class="label">In Progress</div>
+                </div>
+                <div class="stat-card">
+                    <div class="value">#{technicianDashboardBean.statistics.waitingForUser}</div>
+                    <div class="label">Waiting for Student</div>
+                </div>
+                <div class="stat-card">
+                    <div class="value">#{technicianDashboardBean.statistics.resolved}</div>
+                    <div class="label">Resolved</div>
+                </div>
+                <div class="stat-card">
+                    <div class="value">#{technicianDashboardBean.statistics.closed}</div>
+                    <div class="label">Closed</div>
+                </div>
+                <div class="stat-card risk">
+                    <div class="value">#{technicianDashboardBean.statistics.slaAtRisk}</div>
+                    <div class="label">SLA At Risk</div>
+                </div>
+                <div class="stat-card breach">
+                    <div class="value">#{technicianDashboardBean.statistics.slaBreached}</div>
+                    <div class="label">SLA Breached</div>
+                </div>
+            </div>
+
+            <div class="actions">
+                <a href="/technician/tickets.xhtml">My Complaints</a>
+                <a href="/technician/notifications.xhtml">Notifications (#{notificationsBean.unreadCount})</a>
+            </div>
+        </p:panel>
+
+        <p:panel header="Open One of My Complaints" style="margin-top:1.5rem;">
+            <h:form id="searchForm">
+                <div class="search-row">
+                    <p:inputText value="#{ticketSearchBean.ticketId}" placeholder="HD-2026-000001"/>
+                    <p:commandButton value="Open" ajax="false" action="#{ticketSearchBean.search}"/>
+                </div>
+            </h:form>
+        </p:panel>
+    </div>
+</h:body>
+</html>

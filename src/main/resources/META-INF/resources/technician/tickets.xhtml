@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:p="primefaces">
+<f:metadata>
+    <f:viewParam name="page" value="#{technicianTicketsBean.page}"/>
+    <f:viewParam name="status" value="#{technicianTicketsBean.status}"/>
+    <f:viewParam name="ticketIdQuery" value="#{technicianTicketsBean.ticketIdQuery}"/>
+    <f:viewParam name="titleQuery" value="#{technicianTicketsBean.titleQuery}"/>
+    <f:viewParam name="priority" value="#{technicianTicketsBean.priority}"/>
+    <f:event type="preRenderView" listener="#{technicianTicketsBean.load}"/>
+</f:metadata>
+<h:head>
+    <title>College Complaint &amp; Asset Management - My Assigned Complaints</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #f4f6f8; }
+        .page { max-width: 1250px; margin: 1.5rem auto; }
+        .tech-nav { max-width: 1250px; margin: 0 auto; padding: 0.75rem 0; }
+        .tech-nav a { margin-right: 1rem; color: #2f6fed; text-decoration: none; font-size: 0.9rem; }
+        .filters { margin-bottom: 1rem; }
+        .filters a { margin-right: 0.75rem; color: #2f6fed; text-decoration: none; font-size: 0.9rem; }
+        .pager { margin-top: 1rem; font-size: 0.9rem; color: #33404d; }
+        .pager a { margin-right: 1rem; color: #2f6fed; text-decoration: none; }
+        .sla-WITHIN_SLA { color: #2e7d32; font-weight: 600; }
+        .sla-AT_RISK { color: #b8860b; font-weight: 600; }
+        .sla-BREACHED { color: #a33; font-weight: 600; }
+        .sla-COMPLETED_WITHIN_SLA { color: #2e7d32; }
+        .sla-COMPLETED_AFTER_BREACH { color: #a33; }
+        .search-row { display: flex; gap: 0.5rem; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; }
+    </style>
+</h:head>
+<h:body>
+    <div class="tech-nav">
+        <a href="/technician/dashboard.xhtml">Dashboard</a>
+        <a href="/technician/tickets.xhtml">My Complaints</a>
+        <a href="/technician/notifications.xhtml">Notifications</a>
+        <a href="/logout">Logout</a>
+    </div>
+
+    <div class="page">
+        <p:panel header="My Assigned Complaints">
+
+            <h:form id="searchForm">
+                <div class="search-row">
+                    <p:inputText value="#{technicianTicketsBean.ticketIdQuery}" placeholder="Complaint ID contains..."/>
+                    <p:inputText value="#{technicianTicketsBean.titleQuery}" placeholder="Title contains..."/>
+                    <p:selectOneMenu value="#{technicianTicketsBean.status}">
+                        <f:selectItem itemLabel="-- Any status --" itemValue=""/>
+                        <f:selectItems value="#{technicianTicketsBean.statuses}"/>
+                    </p:selectOneMenu>
+                    <p:selectOneMenu value="#{technicianTicketsBean.priority}">
+                        <f:selectItem itemLabel="-- Any priority --" itemValue=""/>
+                        <f:selectItems value="#{technicianTicketsBean.priorities}"/>
+                    </p:selectOneMenu>
+                    <p:commandButton value="Search My Complaints" action="tickets?faces-redirect=true" ajax="false">
+                        <f:param name="ticketIdQuery" value="#{technicianTicketsBean.ticketIdQuery}"/>
+                        <f:param name="titleQuery" value="#{technicianTicketsBean.titleQuery}"/>
+                        <f:param name="status" value="#{technicianTicketsBean.status}"/>
+                        <f:param name="priority" value="#{technicianTicketsBean.priority}"/>
+                        <f:param name="page" value="0"/>
+                    </p:commandButton>
+                </div>
+            </h:form>
+
+            <div class="filters">
+                <h:link value="All" outcome="tickets"><f:param name="page" value="0"/></h:link>
+                <h:link value="Assigned" outcome="tickets"><f:param name="page" value="0"/><f:param name="status" value="ASSIGNED"/></h:link>
+                <h:link value="In Progress" outcome="tickets"><f:param name="page" value="0"/><f:param name="status" value="IN_PROGRESS"/></h:link>
+                <h:link value="Waiting for Student" outcome="tickets"><f:param name="page" value="0"/><f:param name="status" value="WAITING_FOR_USER"/></h:link>
+                <h:link value="Resolved" outcome="tickets"><f:param name="page" value="0"/><f:param name="status" value="RESOLVED"/></h:link>
+                <h:link value="Closed" outcome="tickets"><f:param name="page" value="0"/><f:param name="status" value="CLOSED"/></h:link>
+            </div>
+
+            <p:dataTable value="#{technicianTicketsBean.tickets}" var="t" emptyMessage="No matching complaints found.">
+                <p:column headerText="Complaint ID">
+                    <h:outputText value="#{t.ticketId}"/>
+                </p:column>
+                <p:column headerText="Title">
+                    <h:outputText value="#{t.title}"/>
+                </p:column>
+                <p:column headerText="Student / Faculty">
+                    <h:outputText value="#{t.userName}"/>
+                </p:column>
+                <p:column headerText="Department">
+                    <h:outputText value="#{t.departmentName}"/>
+                </p:column>
+                <p:column headerText="Category">
+                    <h:outputText value="#{t.categoryName}"/>
+                </p:column>
+                <p:column headerText="Equipment">
+                    <h:outputText value="#{t.assetId}"/>
+                </p:column>
+                <p:column headerText="Priority">
+                    <h:outputText value="#{t.priority}"/>
+                </p:column>
+                <p:column headerText="Status">
+                    <h:outputText value="#{t.status}"/>
+                </p:column>
+                <p:column headerText="SLA">
+                    <h:outputText value="#{t.slaStatus}" styleClass="sla-#{t.slaStatus}"/>
+                </p:column>
+                <p:column headerText="Created">
+                    <h:outputText value="#{t.createdAt}"/>
+                </p:column>
+                <p:column headerText="Updated">
+                    <h:outputText value="#{t.updatedAt}"/>
+                </p:column>
+                <p:column headerText="Action">
+                    <h:link value="View" outcome="ticket-details">
+                        <f:param name="ticketId" value="#{t.ticketId}"/>
+                    </h:link>
+                </p:column>
+            </p:dataTable>
+
+            <div class="pager">
+                <h:outputText value="Page #{technicianTicketsBean.page + 1} of #{technicianTicketsBean.totalPages} (#{technicianTicketsBean.totalElements} complaints)"/>
+                <br/>
+                <h:link value="Previous" outcome="tickets" rendered="#{technicianTicketsBean.hasPrevious}">
+                    <f:param name="page" value="#{technicianTicketsBean.page - 1}"/>
+                    <f:param name="status" value="#{technicianTicketsBean.status}"/>
+                    <f:param name="ticketIdQuery" value="#{technicianTicketsBean.ticketIdQuery}"/>
+                    <f:param name="titleQuery" value="#{technicianTicketsBean.titleQuery}"/>
+                    <f:param name="priority" value="#{technicianTicketsBean.priority}"/>
+                </h:link>
+                <h:link value="Next" outcome="tickets" rendered="#{technicianTicketsBean.hasNext}">
+                    <f:param name="page" value="#{technicianTicketsBean.page + 1}"/>
+                    <f:param name="status" value="#{technicianTicketsBean.status}"/>
+                    <f:param name="ticketIdQuery" value="#{technicianTicketsBean.ticketIdQuery}"/>
+                    <f:param name="titleQuery" value="#{technicianTicketsBean.titleQuery}"/>
+                    <f:param name="priority" value="#{technicianTicketsBean.priority}"/>
+                </h:link>
+            </div>
+        </p:panel>
+    </div>
+</h:body>
+</html>

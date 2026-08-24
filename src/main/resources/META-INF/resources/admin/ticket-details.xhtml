@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:p="primefaces"
+      xmlns:ui="jakarta.faces.facelets">
+<f:metadata>
+    <f:viewParam name="ticketId" value="#{adminTicketDetailsBean.ticketId}"/>
+    <f:event type="preRenderView" listener="#{adminTicketDetailsBean.load}"/>
+</f:metadata>
+<h:head>
+    <title>College Complaint &amp; Asset Management - Complaint Details</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #f4f6f8; }
+        .page { max-width: 960px; margin: 1.5rem auto; }
+        .admin-nav { max-width: 960px; margin: 0 auto; padding: 0.75rem 0; }
+        .admin-nav a { margin-right: 1rem; color: #2f6fed; text-decoration: none; font-size: 0.9rem; }
+        h4 { margin: 1.25rem 0 0.4rem; color: #1f2d3d; }
+        .history-entry, .comment-entry, .note-entry {
+            background: #ffffff; border-radius: 6px; padding: 0.6rem 0.9rem; margin-bottom: 0.5rem;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+        }
+        .note-entry { border-left: 3px solid #b8860b; }
+        .meta { color: #6b7785; font-size: 0.8rem; }
+    </style>
+</h:head>
+<h:body>
+    <div class="admin-nav">
+        <a href="/admin/dashboard.xhtml">Dashboard</a>
+        <a href="/admin/users.xhtml">Students / Faculty</a>
+        <a href="/admin/departments.xhtml">College Departments</a>
+        <a href="/admin/categories.xhtml">Complaint Categories</a>
+        <a href="/admin/asset-types.xhtml">Equipment Types</a>
+        <a href="/admin/locations.xhtml">Locations</a>
+        <a href="/admin/assets.xhtml">Equipment / Assets</a>
+        <a href="/admin/sla-rules.xhtml">SLA Rules</a>
+        <a href="/admin/tickets.xhtml">Complaints</a>
+        <a href="/admin/reports.xhtml">Reports</a>
+        <a href="/admin/audit.xhtml">Audit Logs</a>
+        <a href="/admin/notifications.xhtml">Notifications</a>
+        <a href="/admin/settings.xhtml">Settings</a>
+        <a href="/logout">Logout</a>
+    </div>
+
+    <div class="page">
+        <h:form id="ticketDetailsForm">
+            <input type="hidden" name="ticketId" value="#{adminTicketDetailsBean.ticketId}"/>
+            <p:growl id="growl" showDetail="true"/>
+
+            <p:panel header="Complaint Not Found" rendered="#{adminTicketDetailsBean.notFound}">
+                <p>We could not find that complaint.</p>
+                <p><a href="/admin/tickets.xhtml">Back to Complaints</a></p>
+            </p:panel>
+
+            <p:outputPanel rendered="#{not adminTicketDetailsBean.notFound}">
+                <p:panel>
+                    <f:facet name="header">
+                        #{adminTicketDetailsBean.ticket.ticketId} &#8212; #{adminTicketDetailsBean.ticket.priority} | #{adminTicketDetailsBean.ticket.status}
+                    </f:facet>
+
+                    <h4>Complaint</h4>
+                    <h:panelGrid columns="2" cellpadding="4">
+                        <h:outputText value="Title:"/><h:outputText value="#{adminTicketDetailsBean.ticket.title}"/>
+                        <h:outputText value="Description:"/><h:outputText value="#{adminTicketDetailsBean.ticket.description}"/>
+                        <h:outputText value="Category:"/><h:outputText value="#{adminTicketDetailsBean.ticket.categoryName}"/>
+                        <h:outputText value="Department:"/><h:outputText value="#{adminTicketDetailsBean.ticket.departmentName}"/>
+                        <h:outputText value="Created:"/><h:outputText value="#{adminTicketDetailsBean.ticket.createdAt}"/>
+                    </h:panelGrid>
+
+                    <h4>Student / Faculty</h4>
+                    <h:panelGrid columns="2" cellpadding="4">
+                        <h:outputText value="Name:"/><h:outputText value="#{adminTicketDetailsBean.ticket.userName}"/>
+                        <h:outputText value="Email:"/><h:outputText value="#{adminTicketDetailsBean.ticket.userEmail}"/>
+                        <h:outputText value="Location:"/><h:outputText value="#{adminTicketDetailsBean.ticket.location}"/>
+                    </h:panelGrid>
+
+                    <h4>Equipment</h4>
+                    <h:panelGrid columns="2" cellpadding="4">
+                        <h:outputText value="Equipment ID:"/><h:outputText value="#{adminTicketDetailsBean.ticket.assetId}"/>
+                        <h:outputText value="Type:"/><h:outputText value="#{adminTicketDetailsBean.ticket.assetType}"/>
+                        <h:outputText value="Serial Number:"/><h:outputText value="#{adminTicketDetailsBean.ticket.assetSerialNumber}"/>
+                        <h:outputText value="Manufacturer:"/><h:outputText value="#{adminTicketDetailsBean.ticket.assetManufacturer}"/>
+                        <h:outputText value="Model:"/><h:outputText value="#{adminTicketDetailsBean.ticket.assetModel}"/>
+                    </h:panelGrid>
+
+                    <h4>Assignment</h4>
+                    <h:panelGrid columns="2" cellpadding="4">
+                        <h:outputText value="Department Coordinator:"/><h:outputText value="#{adminTicketDetailsBean.ticket.assignedSupervisorName}"/>
+                        <h:outputText value="Technician:"/><h:outputText value="#{adminTicketDetailsBean.ticket.assignedTechnicianName}"/>
+                    </h:panelGrid>
+
+                    <h4>SLA</h4>
+                    <h:panelGrid columns="2" cellpadding="4">
+                        <h:outputText value="Response Deadline:"/><h:outputText value="#{adminTicketDetailsBean.ticket.responseDeadline}"/>
+                        <h:outputText value="Resolution Deadline:"/><h:outputText value="#{adminTicketDetailsBean.ticket.resolutionDeadline}"/>
+                        <h:outputText value="SLA Status:"/><h:outputText value="#{adminTicketDetailsBean.ticket.slaStatus}"/>
+                    </h:panelGrid>
+
+                    <h4>Resolution</h4>
+                    <h:panelGrid columns="2" cellpadding="4">
+                        <h:outputText value="Details:"/><h:outputText value="#{adminTicketDetailsBean.ticket.resolutionDetails}"/>
+                        <h:outputText value="Resolved At:"/><h:outputText value="#{adminTicketDetailsBean.ticket.resolvedAt}"/>
+                    </h:panelGrid>
+
+                    <div style="margin-top:1rem;">
+                        <p:inputText value="#{adminTicketDetailsBean.cancelReason}" placeholder="Cancellation reason"/>
+                        <p:commandButton value="Cancel Complaint" action="#{adminTicketDetailsBean.cancel}" ajax="false"
+                                          rendered="#{adminTicketDetailsBean.canCancel}" style="margin-left:.5rem;"/>
+                    </div>
+                </p:panel>
+
+                <p:panel header="Internal Staff Notes" style="margin-top:1.5rem;">
+                    <ui:repeat value="#{adminTicketDetailsBean.internalNotes}" var="n">
+                        <div class="note-entry">
+                            <strong>#{n.authorName}</strong><span class="meta"> (#{n.authorRole}) &#8212; #{n.createdAt}</span>
+                            <div>#{n.message}</div>
+                        </div>
+                    </ui:repeat>
+                </p:panel>
+
+                <p:panel header="Student / Faculty-Visible Comments" style="margin-top:1.5rem;">
+                    <ui:repeat value="#{adminTicketDetailsBean.publicComments}" var="c">
+                        <div class="comment-entry">
+                            <strong>#{c.authorName}</strong><span class="meta"> (#{c.authorRole}) &#8212; #{c.createdAt}</span>
+                            <div>#{c.message}</div>
+                        </div>
+                    </ui:repeat>
+                </p:panel>
+
+                <p:panel header="Complaint History" style="margin-top:1.5rem;">
+                    <ui:repeat value="#{adminTicketDetailsBean.history}" var="h">
+                        <div class="history-entry">
+                            <strong>#{h.action}</strong><span class="meta"> &#8212; #{h.timestamp}</span>
+                            <div><h:outputText value="#{h.previousValue} &#8594; #{h.newValue}" rendered="#{not empty h.newValue}"/></div>
+                            <div><h:outputText value="#{h.comment}" rendered="#{not empty h.comment}"/></div>
+                            <div class="meta">by #{h.performedBy} (#{h.performedByRole})</div>
+                        </div>
+                    </ui:repeat>
+                </p:panel>
+
+                <p style="text-align:center;margin-top:1.5rem;"><a href="/admin/tickets.xhtml">Back to Complaints</a></p>
+            </p:outputPanel>
+        </h:form>
+    </div>
+</h:body>
+</html>

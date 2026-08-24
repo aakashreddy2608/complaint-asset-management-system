@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:p="primefaces">
+<h:head>
+    <title>College Complaint &amp; Asset Management - Department Coordinator Dashboard</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #f4f6f8; }
+        .page { max-width: 1100px; margin: 2rem auto; }
+        .filter-row { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; margin-bottom: 1rem; }
+        .chart-grid { display: grid; grid-template-columns: repeat(2, minmax(280px, 1fr)); gap: 1.5rem; margin: 1rem 0; }
+        .chart-card { background: #fff; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); padding: 1rem; }
+        .chart-card h4 { margin: 0 0 0.75rem; color: #1f2d3d; }
+        .empty-state { color: #6b7785; font-style: italic; padding: 1rem 0; text-align: center; }
+        .compliance { font-size: 2rem; font-weight: 700; color: #1f2d3d; }
+        .stat-grid { display: flex; flex-wrap: wrap; gap: 1rem; margin: 1rem 0 1.5rem; }
+        .stat-card {
+            flex: 1 1 120px;
+            background: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            padding: 1rem;
+            text-align: center;
+        }
+        .stat-card .value { font-size: 1.75rem; font-weight: 600; color: #1f2d3d; }
+        .stat-card .label { font-size: 0.8rem; color: #6b7785; margin-top: 0.25rem; }
+        .stat-card.risk .value { color: #b8860b; }
+        .stat-card.breach .value { color: #a33; }
+        .actions a {
+            display: inline-block;
+            margin-right: 0.5rem;
+            padding: 0.55rem 1rem;
+            background: #2f6fed;
+            color: #fff;
+            border-radius: 4px;
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+        .footer-link { text-align: center; margin-top: 1.5rem; }
+    </style>
+</h:head>
+<h:body>
+    <div class="page">
+        <p:panel header="College Department Complaint Overview">
+            <div class="stat-grid">
+                <div class="stat-card">
+                    <div class="value">#{supervisorDashboardBean.statistics.total}</div>
+                    <div class="label">Total</div>
+                </div>
+                <div class="stat-card">
+                    <div class="value">#{supervisorDashboardBean.statistics.newCount}</div>
+                    <div class="label">New</div>
+                </div>
+                <div class="stat-card">
+                    <div class="value">#{supervisorDashboardBean.statistics.assigned}</div>
+                    <div class="label">Assigned</div>
+                </div>
+                <div class="stat-card">
+                    <div class="value">#{supervisorDashboardBean.statistics.inProgress}</div>
+                    <div class="label">In Progress</div>
+                </div>
+                <div class="stat-card">
+                    <div class="value">#{supervisorDashboardBean.statistics.waitingForUser}</div>
+                    <div class="label">Waiting for Student</div>
+                </div>
+                <div class="stat-card">
+                    <div class="value">#{supervisorDashboardBean.statistics.resolved}</div>
+                    <div class="label">Resolved</div>
+                </div>
+                <div class="stat-card">
+                    <div class="value">#{supervisorDashboardBean.statistics.closed}</div>
+                    <div class="label">Closed</div>
+                </div>
+                <div class="stat-card">
+                    <div class="value">#{supervisorDashboardBean.statistics.reopened}</div>
+                    <div class="label">Reopened</div>
+                </div>
+                <div class="stat-card risk">
+                    <div class="value">#{supervisorDashboardBean.statistics.slaAtRisk}</div>
+                    <div class="label">SLA At Risk</div>
+                </div>
+                <div class="stat-card breach">
+                    <div class="value">#{supervisorDashboardBean.statistics.slaBreached}</div>
+                    <div class="label">SLA Breached</div>
+                </div>
+            </div>
+
+            <div class="actions">
+                <a href="/supervisor/tickets.xhtml">Complaint Queue</a>
+                <a href="/supervisor/notifications.xhtml">🔔 Notifications (#{notificationsBean.unreadCount})</a>
+            </div>
+        </p:panel>
+
+        <p:panel header="Track a Complaint" style="margin-top:1.5rem;">
+            <h:form id="searchForm">
+                <div class="search-row" style="display:flex;gap:0.5rem;align-items:center;">
+                    <p:inputText value="#{ticketSearchBean.ticketId}" placeholder="HD-2026-000001"/>
+                    <p:commandButton value="Search" ajax="false" action="#{ticketSearchBean.search}"/>
+                </div>
+            </h:form>
+        </p:panel>
+
+        <p:panel header="Analytics - #{supervisorAnalyticsBean.departmentName}" style="margin-top:1.5rem;">
+            <h:form id="analyticsForm">
+                <div class="filter-row">
+                    <p:outputLabel value="From:"/>
+                    <p:datePicker value="#{supervisorAnalyticsBean.fromDate}" pattern="dd-MMM-yyyy"/>
+                    <p:outputLabel value="To:"/>
+                    <p:datePicker value="#{supervisorAnalyticsBean.toDate}" pattern="dd-MMM-yyyy"/>
+                    <p:outputLabel value="Trend:"/>
+                    <p:selectOneMenu value="#{supervisorAnalyticsBean.granularity}">
+                        <f:selectItems value="#{supervisorAnalyticsBean.granularities}"/>
+                    </p:selectOneMenu>
+                    <p:commandButton value="Refresh" action="#{supervisorAnalyticsBean.refresh}" ajax="false"/>
+                </div>
+
+                <div class="chart-grid">
+                    <div class="chart-card">
+                        <h4>Complaints by Status</h4>
+                        <p:chart type="bar" value="#{supervisorAnalyticsBean.statusChartJson}" style="height:260px"
+                                 rendered="#{not empty supervisorAnalyticsBean.statusDistribution}"/>
+                        <h:panelGroup layout="block" styleClass="empty-state" rendered="#{empty supervisorAnalyticsBean.statusDistribution}">
+                            No data available for the selected period.
+                        </h:panelGroup>
+                    </div>
+                    <div class="chart-card">
+                        <h4>Complaints by Priority</h4>
+                        <p:chart type="pie" value="#{supervisorAnalyticsBean.priorityChartJson}" style="height:260px"
+                                 rendered="#{not empty supervisorAnalyticsBean.priorityDistribution}"/>
+                        <h:panelGroup layout="block" styleClass="empty-state" rendered="#{empty supervisorAnalyticsBean.priorityDistribution}">
+                            No data available for the selected period.
+                        </h:panelGroup>
+                    </div>
+                </div>
+
+                <div class="chart-card" style="margin-top:1rem;">
+                    <h4>Complaints by Category</h4>
+                    <p:chart type="bar" value="#{supervisorAnalyticsBean.categoryChartJson}" style="height:260px"
+                             rendered="#{not empty supervisorAnalyticsBean.categoryDistribution}"/>
+                    <h:panelGroup layout="block" styleClass="empty-state" rendered="#{empty supervisorAnalyticsBean.categoryDistribution}">
+                        No data available for the selected period.
+                    </h:panelGroup>
+                </div>
+
+                <div class="chart-card" style="margin-top:1rem;">
+                    <h4>Complaint Volume Trend</h4>
+                    <p:chart type="line" value="#{supervisorAnalyticsBean.trendChartJson}" style="height:280px"
+                             rendered="#{not empty supervisorAnalyticsBean.trends}"/>
+                    <h:panelGroup layout="block" styleClass="empty-state" rendered="#{empty supervisorAnalyticsBean.trends}">
+                        No complaints available for the selected date range.
+                    </h:panelGroup>
+                </div>
+
+                <div class="chart-grid" style="margin-top:1rem;">
+                    <div class="chart-card">
+                        <h4>SLA Performance</h4>
+                        <h:panelGroup rendered="#{supervisorAnalyticsBean.slaAnalytics.totalSlaTickets gt 0}">
+                            <h:panelGrid columns="2" cellpadding="4">
+                                <h:outputText value="Within SLA:"/><h:outputText value="#{supervisorAnalyticsBean.slaAnalytics.withinSla}"/>
+                                <h:outputText value="At Risk:"/><h:outputText value="#{supervisorAnalyticsBean.slaAnalytics.atRisk}"/>
+                                <h:outputText value="Breached:"/><h:outputText value="#{supervisorAnalyticsBean.slaAnalytics.breached}"/>
+                                <h:outputText value="Completed Within SLA:"/><h:outputText value="#{supervisorAnalyticsBean.slaAnalytics.completedWithinSla}"/>
+                                <h:outputText value="Completed After Breach:"/><h:outputText value="#{supervisorAnalyticsBean.slaAnalytics.completedAfterBreach}"/>
+                            </h:panelGrid>
+                            <div style="margin-top:0.75rem;">
+                                <h:outputText value="No completed SLA complaints yet" rendered="#{supervisorAnalyticsBean.slaAnalytics.compliancePercent eq null}" styleClass="empty-state"/>
+                                <h:panelGroup rendered="#{supervisorAnalyticsBean.slaAnalytics.compliancePercent ne null}">
+                                    <div class="label">SLA Compliance</div>
+                                    <div class="compliance">
+                                        <h:outputText value="#{supervisorAnalyticsBean.slaAnalytics.compliancePercent}">
+                                            <f:convertNumber maxFractionDigits="1"/>
+                                        </h:outputText>%
+                                    </div>
+                                </h:panelGroup>
+                            </div>
+                        </h:panelGroup>
+                        <h:panelGroup layout="block" styleClass="empty-state" rendered="#{supervisorAnalyticsBean.slaAnalytics.totalSlaTickets eq 0}">
+                            No SLA data available for the selected period.
+                        </h:panelGroup>
+                    </div>
+
+                    <div class="chart-card">
+                        <h4>Resolution Time</h4>
+                        <h:panelGrid columns="2" cellpadding="4" rendered="#{supervisorAnalyticsBean.resolutionAnalytics.sampleSize gt 0}">
+                            <h:outputText value="Average:"/>
+                            <h:outputText value="#{supervisorAnalyticsBean.resolutionAnalytics.averageResolutionMinutes} minutes"/>
+                            <h:outputText value="Fastest:"/>
+                            <h:outputText value="#{supervisorAnalyticsBean.resolutionAnalytics.fastestResolutionMinutes} minutes"/>
+                            <h:outputText value="Longest:"/>
+                            <h:outputText value="#{supervisorAnalyticsBean.resolutionAnalytics.longestResolutionMinutes} minutes"/>
+                            <h:outputText value="Total Resolved:"/><h:outputText value="#{supervisorAnalyticsBean.resolutionAnalytics.totalResolved}"/>
+                            <h:outputText value="Total Closed:"/><h:outputText value="#{supervisorAnalyticsBean.resolutionAnalytics.totalClosed}"/>
+                        </h:panelGrid>
+                        <h:panelGroup layout="block" styleClass="empty-state" rendered="#{supervisorAnalyticsBean.resolutionAnalytics.sampleSize eq 0}">
+                            No resolved complaints in this period.
+                        </h:panelGroup>
+                    </div>
+                </div>
+
+                <h4 style="margin-top:1.5rem;">Technician Workload</h4>
+                <p:dataTable value="#{supervisorAnalyticsBean.technicianWorkload}" var="t" emptyMessage="No technician assignments found.">
+                    <p:column headerText="Technician"><h:outputText value="#{t.technicianName}"/></p:column>
+                    <p:column headerText="Assigned"><h:outputText value="#{t.assigned}"/></p:column>
+                    <p:column headerText="In Progress"><h:outputText value="#{t.inProgress}"/></p:column>
+                    <p:column headerText="Resolved"><h:outputText value="#{t.resolved}"/></p:column>
+                    <p:column headerText="Open"><h:outputText value="#{t.open}"/></p:column>
+                </p:dataTable>
+            </h:form>
+        </p:panel>
+
+        <p class="footer-link"><a href="/logout">Logout</a></p>
+    </div>
+</h:body>
+</html>

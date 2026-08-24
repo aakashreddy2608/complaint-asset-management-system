@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:p="primefaces">
+<h:head>
+    <title>College Complaint &amp; Asset Management - Settings</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #f4f6f8; }
+        .page { max-width: 700px; margin: 1.5rem auto; }
+        .admin-nav { max-width: 700px; margin: 0 auto; padding: 0.75rem 0; }
+        .admin-nav a { margin-right: 1rem; color: #2f6fed; text-decoration: none; font-size: 0.9rem; }
+    </style>
+</h:head>
+<h:body>
+    <div class="admin-nav">
+        <a href="/admin/dashboard.xhtml">Dashboard</a>
+        <a href="/admin/users.xhtml">Students / Faculty</a>
+        <a href="/admin/departments.xhtml">College Departments</a>
+        <a href="/admin/categories.xhtml">Complaint Categories</a>
+        <a href="/admin/asset-types.xhtml">Equipment Types</a>
+        <a href="/admin/locations.xhtml">Locations</a>
+        <a href="/admin/assets.xhtml">Equipment / Assets</a>
+        <a href="/admin/sla-rules.xhtml">SLA Rules</a>
+        <a href="/admin/tickets.xhtml">Complaints</a>
+        <a href="/admin/reports.xhtml">Reports</a>
+        <a href="/admin/audit.xhtml">Audit Logs</a>
+        <a href="/admin/notifications.xhtml">Notifications</a>
+        <a href="/admin/settings.xhtml">Settings</a>
+        <a href="/logout">Logout</a>
+    </div>
+
+    <div class="page">
+        <h:form id="settingsForm">
+            <p:growl id="growl" showDetail="true"/>
+            <p:panel header="System Configuration">
+                <p>Foundation-level settings. Note: the default complaint prefix shown here is not yet wired into complaint ID generation (still fixed at "HD-") - see project notes.</p>
+                <h:panelGrid columns="2" cellpadding="6">
+                    <p:outputLabel value="College Name"/>
+                    <p:inputText value="#{adminSettingsBean.draft.organizationName}"/>
+                    <p:outputLabel value="Default Complaint Prefix"/>
+                    <p:inputText value="#{adminSettingsBean.draft.defaultTicketPrefix}"/>
+                    <p:outputLabel value="Time Zone"/>
+                    <p:inputText value="#{adminSettingsBean.draft.timeZone}"/>
+                </h:panelGrid>
+                <p:commandButton value="Save" action="#{adminSettingsBean.save}" ajax="false" style="margin-top:.75rem;"/>
+            </p:panel>
+        </h:form>
+    </div>
+</h:body>
+</html>

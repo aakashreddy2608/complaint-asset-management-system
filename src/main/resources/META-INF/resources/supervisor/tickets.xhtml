@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:p="primefaces">
+<f:metadata>
+    <f:viewParam name="page" value="#{supervisorTicketsBean.page}"/>
+    <f:viewParam name="status" value="#{supervisorTicketsBean.status}"/>
+    <f:event type="preRenderView" listener="#{supervisorTicketsBean.load}"/>
+</f:metadata>
+<h:head>
+    <title>College Complaint &amp; Asset Management - Department Complaint Queue</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #f4f6f8; }
+        .page { max-width: 1200px; margin: 2rem auto; }
+        .filters { margin-bottom: 1rem; }
+        .filters a { margin-right: 0.75rem; color: #2f6fed; text-decoration: none; font-size: 0.9rem; }
+        .pager { margin-top: 1rem; font-size: 0.9rem; color: #33404d; }
+        .pager a { margin-right: 1rem; color: #2f6fed; text-decoration: none; }
+        .footer-link { text-align: center; margin-top: 1.5rem; }
+        .sla-WITHIN_SLA { color: #2e7d32; font-weight: 600; }
+        .sla-AT_RISK { color: #b8860b; font-weight: 600; }
+        .sla-BREACHED { color: #a33; font-weight: 600; }
+        .sla-COMPLETED_WITHIN_SLA { color: #2e7d32; }
+        .sla-COMPLETED_AFTER_BREACH { color: #a33; }
+        .search-row { display: flex; gap: 0.5rem; align-items: center; margin-bottom: 1rem; }
+    </style>
+</h:head>
+<h:body>
+    <div class="page">
+        <p:panel header="Department Complaint Queue">
+
+            <h:form id="searchForm">
+                <div class="search-row">
+                    <p:inputText value="#{ticketSearchBean.ticketId}" placeholder="Search by Complaint ID: HD-2026-000001"/>
+                    <p:commandButton value="Search" ajax="false" action="#{ticketSearchBean.search}"/>
+                </div>
+            </h:form>
+
+            <div class="filters">
+                <h:link value="All" outcome="tickets"><f:param name="page" value="0"/></h:link>
+                <h:link value="New" outcome="tickets"><f:param name="page" value="0"/><f:param name="status" value="NEW"/></h:link>
+                <h:link value="Assigned" outcome="tickets"><f:param name="page" value="0"/><f:param name="status" value="ASSIGNED"/></h:link>
+                <h:link value="In Progress" outcome="tickets"><f:param name="page" value="0"/><f:param name="status" value="IN_PROGRESS"/></h:link>
+                <h:link value="Waiting for Student" outcome="tickets"><f:param name="page" value="0"/><f:param name="status" value="WAITING_FOR_USER"/></h:link>
+                <h:link value="Resolved" outcome="tickets"><f:param name="page" value="0"/><f:param name="status" value="RESOLVED"/></h:link>
+                <h:link value="Closed" outcome="tickets"><f:param name="page" value="0"/><f:param name="status" value="CLOSED"/></h:link>
+                <h:link value="Reopened" outcome="tickets"><f:param name="page" value="0"/><f:param name="status" value="REOPENED"/></h:link>
+                <h:link value="Cancelled" outcome="tickets"><f:param name="page" value="0"/><f:param name="status" value="CANCELLED"/></h:link>
+                <h:link value="Rejected" outcome="tickets"><f:param name="page" value="0"/><f:param name="status" value="REJECTED"/></h:link>
+            </div>
+
+            <p:dataTable value="#{supervisorTicketsBean.tickets}" var="t" emptyMessage="No complaints found.">
+                <p:column headerText="Complaint ID">
+                    <h:outputText value="#{t.ticketId}"/>
+                </p:column>
+                <p:column headerText="Title">
+                    <h:outputText value="#{t.title}"/>
+                </p:column>
+                <p:column headerText="Student / Faculty">
+                    <h:outputText value="#{t.userName}"/>
+                </p:column>
+                <p:column headerText="Department">
+                    <h:outputText value="#{t.departmentName}"/>
+                </p:column>
+                <p:column headerText="Equipment">
+                    <h:outputText value="#{t.assetId}"/>
+                </p:column>
+                <p:column headerText="Category">
+                    <h:outputText value="#{t.categoryName}"/>
+                </p:column>
+                <p:column headerText="Priority">
+                    <h:outputText value="#{t.priority}"/>
+                </p:column>
+                <p:column headerText="Status">
+                    <h:outputText value="#{t.status}"/>
+                </p:column>
+                <p:column headerText="SLA">
+                    <h:outputText value="#{t.slaStatus}" styleClass="sla-#{t.slaStatus}"/>
+                </p:column>
+                <p:column headerText="Assigned To">
+                    <h:outputText value="#{empty t.assignedTechnicianName ? 'Unassigned' : t.assignedTechnicianName}"/>
+                </p:column>
+                <p:column headerText="Created">
+                    <h:outputText value="#{t.createdAt}"/>
+                </p:column>
+                <p:column headerText="Action">
+                    <h:link value="View" outcome="ticket-details">
+                        <f:param name="ticketId" value="#{t.ticketId}"/>
+                    </h:link>
+                </p:column>
+            </p:dataTable>
+
+            <div class="pager">
+                <h:outputText value="Page #{supervisorTicketsBean.page + 1} of #{supervisorTicketsBean.totalPages} (#{supervisorTicketsBean.totalElements} complaints)"/>
+                <br/>
+                <h:link value="Previous" outcome="tickets" rendered="#{supervisorTicketsBean.hasPrevious}">
+                    <f:param name="page" value="#{supervisorTicketsBean.page - 1}"/>
+                    <f:param name="status" value="#{supervisorTicketsBean.status}"/>
+                </h:link>
+                <h:link value="Next" outcome="tickets" rendered="#{supervisorTicketsBean.hasNext}">
+                    <f:param name="page" value="#{supervisorTicketsBean.page + 1}"/>
+                    <f:param name="status" value="#{supervisorTicketsBean.status}"/>
+                </h:link>
+            </div>
+        </p:panel>
+
+        <p class="footer-link"><a href="/supervisor/dashboard.xhtml">Back to dashboard</a></p>
+    </div>
+</h:body>
+</html>

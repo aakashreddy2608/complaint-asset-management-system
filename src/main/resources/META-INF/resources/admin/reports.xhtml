@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:p="primefaces">
+<h:head>
+    <title>College Complaint &amp; Asset Management - Reports</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #f4f6f8; }
+        .page { max-width: 1200px; margin: 1.5rem auto; }
+        .admin-nav { max-width: 1200px; margin: 0 auto; padding: 0.75rem 0; }
+        .admin-nav a { margin-right: 1rem; color: #2f6fed; text-decoration: none; font-size: 0.9rem; }
+        .filter-row { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; margin-bottom: 1rem; }
+        .empty-state { color: #6b7785; font-style: italic; padding: 1rem 0; text-align: center; }
+        h4 { margin: 1.5rem 0 0.5rem; color: #1f2d3d; }
+    </style>
+</h:head>
+<h:body>
+    <div class="admin-nav">
+        <a href="/admin/dashboard.xhtml">Dashboard</a>
+        <a href="/admin/users.xhtml">Students / Faculty</a>
+        <a href="/admin/departments.xhtml">College Departments</a>
+        <a href="/admin/categories.xhtml">Complaint Categories</a>
+        <a href="/admin/asset-types.xhtml">Equipment Types</a>
+        <a href="/admin/locations.xhtml">Locations</a>
+        <a href="/admin/assets.xhtml">Equipment / Assets</a>
+        <a href="/admin/sla-rules.xhtml">SLA Rules</a>
+        <a href="/admin/tickets.xhtml">Complaints</a>
+        <a href="/admin/reports.xhtml">Reports</a>
+        <a href="/admin/audit.xhtml">Audit Logs</a>
+        <a href="/admin/notifications.xhtml">Notifications</a>
+        <a href="/admin/settings.xhtml">Settings</a>
+        <a href="/logout">Logout</a>
+    </div>
+
+    <div class="page">
+        <h:form id="reportsForm">
+            <p:growl id="growl" showDetail="true"/>
+
+            <p:panel header="Report Filters">
+                <div class="filter-row">
+                    <p:outputLabel value="From:"/>
+                    <p:datePicker value="#{adminReportsBean.fromDate}" pattern="dd-MMM-yyyy"/>
+                    <p:outputLabel value="To:"/>
+                    <p:datePicker value="#{adminReportsBean.toDate}" pattern="dd-MMM-yyyy"/>
+                    <p:outputLabel value="Department:"/>
+                    <p:selectOneMenu value="#{adminReportsBean.departmentId}">
+                        <f:selectItem itemLabel="-- All --" itemValue="" noSelectionOption="true"/>
+                        <f:selectItems value="#{adminReportsBean.departments}" var="dept"
+                                       itemLabel="#{dept.departmentName}" itemValue="#{dept.id}"/>
+                    </p:selectOneMenu>
+                    <p:outputLabel value="Category:"/>
+                    <p:selectOneMenu value="#{adminReportsBean.categoryId}">
+                        <f:selectItem itemLabel="-- All --" itemValue="" noSelectionOption="true"/>
+                        <f:selectItems value="#{adminReportsBean.categories}" var="cat"
+                                       itemLabel="#{cat.name}" itemValue="#{cat.id}"/>
+                    </p:selectOneMenu>
+                </div>
+                <div class="filter-row">
+                    <p:outputLabel value="Priority:"/>
+                    <p:selectOneMenu value="#{adminReportsBean.priority}">
+                        <f:selectItem itemLabel="-- All --" itemValue="#{null}" noSelectionOption="true"/>
+                        <f:selectItems value="#{adminReportsBean.priorities}"/>
+                    </p:selectOneMenu>
+                    <p:outputLabel value="Status:"/>
+                    <p:selectOneMenu value="#{adminReportsBean.status}">
+                        <f:selectItem itemLabel="-- All --" itemValue="#{null}" noSelectionOption="true"/>
+                        <f:selectItems value="#{adminReportsBean.statuses}"/>
+                    </p:selectOneMenu>
+                    <p:outputLabel value="SLA Status:"/>
+                    <p:selectOneMenu value="#{adminReportsBean.slaStatus}">
+                        <f:selectItem itemLabel="-- All --" itemValue="#{null}" noSelectionOption="true"/>
+                        <f:selectItems value="#{adminReportsBean.slaStatuses}"/>
+                    </p:selectOneMenu>
+                    <p:commandButton value="Run Reports" action="#{adminReportsBean.runReports}" ajax="false"/>
+                </div>
+            </p:panel>
+
+            <p:panel header="Complaint Report" style="margin-top:1.5rem;">
+                <p:commandButton value="Export CSV" ajax="false" style="margin-bottom:0.75rem;">
+                    <p:fileDownload value="#{adminReportsBean.ticketReportCsv}"/>
+                </p:commandButton>
+                <p:dataTable value="#{adminReportsBean.ticketReport}" var="t" paginator="true" rows="20"
+                             emptyMessage="No complaints found for the selected filters.">
+                    <p:column headerText="Complaint ID"><h:outputText value="#{t.ticketId}"/></p:column>
+                    <p:column headerText="Title"><h:outputText value="#{t.title}"/></p:column>
+                    <p:column headerText="Student / Faculty"><h:outputText value="#{t.userName}"/></p:column>
+                    <p:column headerText="Department"><h:outputText value="#{t.departmentName}"/></p:column>
+                    <p:column headerText="Category"><h:outputText value="#{t.categoryName}"/></p:column>
+                    <p:column headerText="Priority"><h:outputText value="#{t.priority}"/></p:column>
+                    <p:column headerText="Status"><h:outputText value="#{t.status}"/></p:column>
+                    <p:column headerText="SLA"><h:outputText value="#{t.slaStatus}"/></p:column>
+                    <p:column headerText="Technician"><h:outputText value="#{t.assignedTechnicianName}"/></p:column>
+                    <p:column headerText="Created"><h:outputText value="#{t.createdAt}"/></p:column>
+                </p:dataTable>
+            </p:panel>
+
+            <p:panel header="Analytics Summary" style="margin-top:1.5rem;">
+                <p:commandButton value="Export CSV" ajax="false" style="margin-bottom:0.75rem;">
+                    <p:fileDownload value="#{adminReportsBean.analyticsSummaryCsv}"/>
+                </p:commandButton>
+
+                <h4>Department Report</h4>
+                <p:dataTable value="#{adminReportsBean.departmentReport}" var="d" emptyMessage="No data available for the selected period.">
+                    <p:column headerText="Department"><h:outputText value="#{d.name}"/></p:column>
+                    <p:column headerText="Complaints"><h:outputText value="#{d.count}"/></p:column>
+                </p:dataTable>
+
+                <h4>Category Report</h4>
+                <p:dataTable value="#{adminReportsBean.categoryReport}" var="c" emptyMessage="No data available for the selected period.">
+                    <p:column headerText="Category"><h:outputText value="#{c.name}"/></p:column>
+                    <p:column headerText="Complaints"><h:outputText value="#{c.count}"/></p:column>
+                </p:dataTable>
+
+                <h4>Priority Report</h4>
+                <p:dataTable value="#{adminReportsBean.priorityReport}" var="pr" emptyMessage="No data available for the selected period.">
+                    <p:column headerText="Priority"><h:outputText value="#{pr.name}"/></p:column>
+                    <p:column headerText="Complaints"><h:outputText value="#{pr.count}"/></p:column>
+                </p:dataTable>
+
+                <h4>SLA Performance Report</h4>
+                <h:panelGrid columns="2" cellpadding="4" rendered="#{adminReportsBean.slaReport.totalSlaTickets gt 0}">
+                    <h:outputText value="Within SLA:"/><h:outputText value="#{adminReportsBean.slaReport.withinSla}"/>
+                    <h:outputText value="At Risk:"/><h:outputText value="#{adminReportsBean.slaReport.atRisk}"/>
+                    <h:outputText value="Breached:"/><h:outputText value="#{adminReportsBean.slaReport.breached}"/>
+                    <h:outputText value="Completed Within SLA:"/><h:outputText value="#{adminReportsBean.slaReport.completedWithinSla}"/>
+                    <h:outputText value="Completed After Breach:"/><h:outputText value="#{adminReportsBean.slaReport.completedAfterBreach}"/>
+                    <h:outputText value="Compliance %:"/>
+                    <h:outputText value="No completed SLA complaints" rendered="#{adminReportsBean.slaReport.compliancePercent eq null}"/>
+                    <h:outputText value="#{adminReportsBean.slaReport.compliancePercent}%" rendered="#{adminReportsBean.slaReport.compliancePercent ne null}">
+                        <f:convertNumber maxFractionDigits="1"/>
+                    </h:outputText>
+                </h:panelGrid>
+                <h:panelGroup layout="block" styleClass="empty-state" rendered="#{adminReportsBean.slaReport.totalSlaTickets eq 0}">No SLA data available for the selected period.</h:panelGroup>
+
+                <h4>Resolution Time Report</h4>
+                <h:panelGrid columns="2" cellpadding="4" rendered="#{adminReportsBean.resolutionReport.sampleSize gt 0}">
+                    <h:outputText value="Average Minutes:"/><h:outputText value="#{adminReportsBean.resolutionReport.averageResolutionMinutes}"/>
+                    <h:outputText value="Fastest Minutes:"/><h:outputText value="#{adminReportsBean.resolutionReport.fastestResolutionMinutes}"/>
+                    <h:outputText value="Longest Minutes:"/><h:outputText value="#{adminReportsBean.resolutionReport.longestResolutionMinutes}"/>
+                    <h:outputText value="Total Resolved:"/><h:outputText value="#{adminReportsBean.resolutionReport.totalResolved}"/>
+                    <h:outputText value="Total Closed:"/><h:outputText value="#{adminReportsBean.resolutionReport.totalClosed}"/>
+                </h:panelGrid>
+                <h:panelGroup layout="block" styleClass="empty-state" rendered="#{adminReportsBean.resolutionReport.sampleSize eq 0}">No resolved complaints in this period.</h:panelGroup>
+
+                <h4>Technician Workload Report</h4>
+                <p:dataTable value="#{adminReportsBean.technicianReport}" var="t" emptyMessage="No technician assignments found.">
+                    <p:column headerText="Technician"><h:outputText value="#{t.technicianName}"/></p:column>
+                    <p:column headerText="Assigned"><h:outputText value="#{t.assigned}"/></p:column>
+                    <p:column headerText="In Progress"><h:outputText value="#{t.inProgress}"/></p:column>
+                    <p:column headerText="Resolved"><h:outputText value="#{t.resolved}"/></p:column>
+                    <p:column headerText="Open"><h:outputText value="#{t.open}"/></p:column>
+                </p:dataTable>
+            </p:panel>
+        </h:form>
+    </div>
+</h:body>
+</html>

@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:p="primefaces"
+      xmlns:ui="jakarta.faces.facelets">
+<f:metadata>
+    <f:viewParam name="ticketId" value="#{supervisorTicketDetailsBean.ticketId}"/>
+    <f:event type="preRenderView" listener="#{supervisorTicketDetailsBean.load}"/>
+</f:metadata>
+<h:head>
+    <title>College Complaint &amp; Asset Management - Complaint Details</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #f4f6f8; }
+        .page { max-width: 960px; margin: 2rem auto; }
+        h4 { margin: 1.25rem 0 0.4rem; color: #1f2d3d; }
+        .history-entry, .comment-entry, .note-entry {
+            background: #ffffff;
+            border-radius: 6px;
+            padding: 0.6rem 0.9rem;
+            margin-bottom: 0.5rem;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+        }
+        .note-entry { border-left: 3px solid #b8860b; }
+        .meta { color: #6b7785; font-size: 0.8rem; }
+        .footer-link { text-align: center; margin-top: 1.5rem; }
+        .action-row { display: flex; gap: 0.5rem; align-items: center; margin-top: 0.5rem; flex-wrap: wrap; }
+        .sla-WITHIN_SLA { color: #2e7d32; font-weight: 600; }
+        .sla-AT_RISK { color: #b8860b; font-weight: 600; }
+        .sla-BREACHED { color: #a33; font-weight: 600; }
+        .sla-COMPLETED_WITHIN_SLA { color: #2e7d32; font-weight: 600; }
+        .sla-COMPLETED_AFTER_BREACH { color: #a33; font-weight: 600; }
+    </style>
+</h:head>
+<h:body>
+    <div class="page">
+        <h:form id="ticketDetailsForm">
+            <input type="hidden" name="ticketId" value="#{supervisorTicketDetailsBean.ticketId}"/>
+            <p:growl id="growl" showDetail="true"/>
+
+            <p:panel header="Complaint Not Found" rendered="#{supervisorTicketDetailsBean.notFound}">
+                <p>We could not find that complaint, or it is outside your department's scope.</p>
+                <p><a href="/supervisor/tickets.xhtml">Back to Queue</a></p>
+            </p:panel>
+
+            <p:outputPanel rendered="#{not supervisorTicketDetailsBean.notFound}">
+                <p:panel>
+                    <f:facet name="header">
+                        #{supervisorTicketDetailsBean.ticket.ticketId} &#8212; #{supervisorTicketDetailsBean.ticket.priority} | #{supervisorTicketDetailsBean.ticket.status}
+                    </f:facet>
+
+                    <h4>Complaint</h4>
+                    <h:panelGrid columns="2" cellpadding="4">
+                        <h:outputText value="Title:"/><h:outputText value="#{supervisorTicketDetailsBean.ticket.title}"/>
+                        <h:outputText value="Description:"/><h:outputText value="#{supervisorTicketDetailsBean.ticket.description}"/>
+                        <h:outputText value="Category:"/><h:outputText value="#{supervisorTicketDetailsBean.ticket.categoryName}"/>
+                        <h:outputText value="Priority:"/><h:outputText value="#{supervisorTicketDetailsBean.ticket.priority}"/>
+                        <h:outputText value="Status:"/><h:outputText value="#{supervisorTicketDetailsBean.ticket.status}"/>
+                        <h:outputText value="Created:"/><h:outputText value="#{supervisorTicketDetailsBean.ticket.createdAt}"/>
+                    </h:panelGrid>
+
+                    <h4>Student / Faculty</h4>
+                    <h:panelGrid columns="2" cellpadding="4">
+                        <h:outputText value="Name:"/><h:outputText value="#{supervisorTicketDetailsBean.ticket.userName}"/>
+                        <h:outputText value="Email:"/><h:outputText value="#{supervisorTicketDetailsBean.ticket.userEmail}"/>
+                        <h:outputText value="Phone:"/><h:outputText value="#{supervisorTicketDetailsBean.ticket.userPhone}"/>
+                        <h:outputText value="Department:"/><h:outputText value="#{supervisorTicketDetailsBean.ticket.departmentName}"/>
+                        <h:outputText value="Location:"/><h:outputText value="#{supervisorTicketDetailsBean.ticket.location}"/>
+                    </h:panelGrid>
+
+                    <h4>Equipment</h4>
+                    <h:panelGrid columns="2" cellpadding="4">
+                        <h:outputText value="Equipment ID:"/><h:outputText value="#{supervisorTicketDetailsBean.ticket.assetId}"/>
+                        <h:outputText value="Type:"/><h:outputText value="#{supervisorTicketDetailsBean.ticket.assetType}"/>
+                        <h:outputText value="Serial Number:"/><h:outputText value="#{supervisorTicketDetailsBean.ticket.assetSerialNumber}"/>
+                        <h:outputText value="Manufacturer:"/><h:outputText value="#{supervisorTicketDetailsBean.ticket.assetManufacturer}"/>
+                        <h:outputText value="Model:"/><h:outputText value="#{supervisorTicketDetailsBean.ticket.assetModel}"/>
+                    </h:panelGrid>
+
+                    <h4>Assignment</h4>
+                    <h:panelGrid columns="2" cellpadding="4">
+                        <h:outputText value="Department Coordinator:"/>
+                        <h:outputText value="#{empty supervisorTicketDetailsBean.ticket.assignedSupervisorName ? 'Not yet assigned' : supervisorTicketDetailsBean.ticket.assignedSupervisorName}"/>
+                        <h:outputText value="Technician:"/>
+                        <h:outputText value="#{empty supervisorTicketDetailsBean.ticket.assignedTechnicianName ? 'Not yet assigned' : supervisorTicketDetailsBean.ticket.assignedTechnicianName}"/>
+                        <h:outputText value="Assigned By:"/><h:outputText value="#{supervisorTicketDetailsBean.ticket.assignedBy}"/>
+                        <h:outputText value="Assigned At:"/><h:outputText value="#{supervisorTicketDetailsBean.ticket.assignedAt}"/>
+                    </h:panelGrid>
+
+                    <div class="action-row">
+                        <p:selectOneMenu value="#{supervisorTicketDetailsBean.selectedTechnicianId}">
+                            <f:selectItem itemLabel="-- Select technician --" itemValue="" noSelectionOption="true"/>
+                            <f:selectItems value="#{supervisorTicketDetailsBean.technicians}" var="tech"
+                                           itemLabel="#{tech.name}" itemValue="#{tech.id}"/>
+                        </p:selectOneMenu>
+                        <p:commandButton value="Assign / Reassign" action="#{supervisorTicketDetailsBean.assign}" ajax="false"/>
+                    </div>
+
+                    <h4>SLA</h4>
+                    <h:panelGrid columns="2" cellpadding="4">
+                        <h:outputText value="Response Deadline:"/><h:outputText value="#{supervisorTicketDetailsBean.ticket.responseDeadline}"/>
+                        <h:outputText value="Resolution Deadline:"/><h:outputText value="#{supervisorTicketDetailsBean.ticket.resolutionDeadline}"/>
+                        <h:outputText value="SLA Status:"/>
+                        <h:outputText value="#{supervisorTicketDetailsBean.ticket.slaStatus}" styleClass="sla-#{supervisorTicketDetailsBean.ticket.slaStatus}"/>
+                        <h:outputText value="First Response At:"/><h:outputText value="#{supervisorTicketDetailsBean.ticket.firstResponseAt}"/>
+                    </h:panelGrid>
+
+                    <h4>Status</h4>
+                    <div class="action-row">
+                        <p:selectOneMenu value="#{supervisorTicketDetailsBean.selectedStatus}">
+                            <f:selectItem itemLabel="-- Select status --" itemValue="" noSelectionOption="true"/>
+                            <f:selectItems value="#{supervisorTicketDetailsBean.selectableStatuses}"/>
+                        </p:selectOneMenu>
+                        <p:inputText value="#{supervisorTicketDetailsBean.statusComment}" placeholder="Optional comment" style="flex:1;min-width:180px;"/>
+                        <p:commandButton value="Change Status" action="#{supervisorTicketDetailsBean.changeStatus}" ajax="false"/>
+                    </div>
+
+                    <h4>Priority</h4>
+                    <div class="action-row">
+                        <p:selectOneMenu value="#{supervisorTicketDetailsBean.selectedPriority}">
+                            <f:selectItem itemLabel="-- Select priority --" itemValue="" noSelectionOption="true"/>
+                            <f:selectItems value="#{supervisorTicketDetailsBean.priorities}"/>
+                        </p:selectOneMenu>
+                        <p:commandButton value="Change Priority" action="#{supervisorTicketDetailsBean.changePriority}" ajax="false"/>
+                    </div>
+
+                    <h4>Category</h4>
+                    <div class="action-row">
+                        <p:selectOneMenu value="#{supervisorTicketDetailsBean.selectedCategoryId}">
+                            <f:selectItem itemLabel="-- Select category --" itemValue="" noSelectionOption="true"/>
+                            <f:selectItems value="#{supervisorTicketDetailsBean.categories}" var="cat"
+                                           itemLabel="#{cat.name}" itemValue="#{cat.id}"/>
+                        </p:selectOneMenu>
+                        <p:commandButton value="Change Category" action="#{supervisorTicketDetailsBean.changeCategory}" ajax="false"/>
+                    </div>
+
+                    <h4>Resolve</h4>
+                    <h:panelGroup layout="block" styleClass="action-row" rendered="#{supervisorTicketDetailsBean.canResolve}">
+                        <p:inputTextarea value="#{supervisorTicketDetailsBean.resolutionDetailsInput}" rows="3" style="width:100%;"
+                                          placeholder="Describe how this complaint was resolved..."/>
+                    </h:panelGroup>
+                    <h:panelGroup layout="block" styleClass="action-row" rendered="#{supervisorTicketDetailsBean.canResolve}">
+                        <p:commandButton value="Resolve Complaint" action="#{supervisorTicketDetailsBean.resolve}" ajax="false"/>
+                    </h:panelGroup>
+                    <h:outputText value="Resolution details: #{supervisorTicketDetailsBean.ticket.resolutionDetails}"
+                                   rendered="#{not empty supervisorTicketDetailsBean.ticket.resolutionDetails}"/>
+                </p:panel>
+
+                <p:panel header="Internal Staff Notes (support/coordinator only)" style="margin-top:1.5rem;">
+                    <ui:repeat value="#{supervisorTicketDetailsBean.internalNotes}" var="n">
+                        <div class="note-entry">
+                            <strong>#{n.authorName}</strong>
+                            <span class="meta"> (#{n.authorRole}) &#8212; #{n.createdAt}</span>
+                            <div>#{n.message}</div>
+                        </div>
+                    </ui:repeat>
+
+                    <p:inputTextarea value="#{supervisorTicketDetailsBean.newNote}" rows="3" style="width:100%;margin-top:0.75rem;"
+                                      placeholder="Add an internal staff note (not visible to the student/faculty member)..."/>
+                    <div style="margin-top:0.5rem;">
+                        <p:commandButton value="Add Internal Staff Note" action="#{supervisorTicketDetailsBean.addInternalNote}" ajax="false"/>
+                    </div>
+                </p:panel>
+
+                <p:panel header="Student / Faculty-Visible Comments" style="margin-top:1.5rem;">
+                    <ui:repeat value="#{supervisorTicketDetailsBean.publicComments}" var="c">
+                        <div class="comment-entry">
+                            <strong>#{c.authorName}</strong>
+                            <span class="meta"> (#{c.authorRole}) &#8212; #{c.createdAt}</span>
+                            <div>#{c.message}</div>
+                        </div>
+                    </ui:repeat>
+
+                    <p:inputTextarea value="#{supervisorTicketDetailsBean.newPublicComment}" rows="3" style="width:100%;margin-top:0.75rem;"
+                                      placeholder="Add a comment visible to the student/faculty member..."/>
+                    <div style="margin-top:0.5rem;">
+                        <p:commandButton value="Add Comment" action="#{supervisorTicketDetailsBean.addPublicComment}" ajax="false"/>
+                    </div>
+                </p:panel>
+
+                <p:panel header="Complaint History" style="margin-top:1.5rem;">
+                    <ui:repeat value="#{supervisorTicketDetailsBean.history}" var="h">
+                        <div class="history-entry">
+                            <strong>#{h.action}</strong>
+                            <span class="meta"> &#8212; #{h.timestamp}</span>
+                            <div>
+                                <h:outputText value="#{h.previousValue} &#8594; #{h.newValue}" rendered="#{not empty h.newValue}"/>
+                            </div>
+                            <div>
+                                <h:outputText value="#{h.comment}" rendered="#{not empty h.comment}"/>
+                            </div>
+                            <div class="meta">by #{h.performedBy} (#{h.performedByRole})</div>
+                        </div>
+                    </ui:repeat>
+                </p:panel>
+
+                <p class="footer-link"><a href="/supervisor/tickets.xhtml">Back to Queue</a></p>
+            </p:outputPanel>
+        </h:form>
+    </div>
+</h:body>
+</html>

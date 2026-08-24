@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:p="primefaces">
+<h:head>
+    <title>College Complaint &amp; Asset Management - My Dashboard</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #f4f6f8; }
+        .page { max-width: 960px; margin: 2rem auto; }
+        .stat-grid { display: flex; flex-wrap: wrap; gap: 1rem; margin: 1rem 0 1.5rem; }
+        .stat-card {
+            flex: 1 1 120px;
+            background: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            padding: 1rem;
+            text-align: center;
+        }
+        .stat-card .value { font-size: 1.75rem; font-weight: 600; color: #1f2d3d; }
+        .stat-card .label { font-size: 0.8rem; color: #6b7785; margin-top: 0.25rem; }
+        .actions a, .actions button {
+            display: inline-block;
+            margin-right: 0.5rem;
+            padding: 0.55rem 1rem;
+            background: #2f6fed;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            text-decoration: none;
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+        .search-row { display: flex; gap: 0.5rem; align-items: center; margin-top: 0.5rem; }
+        .footer-link { text-align: center; margin-top: 1.5rem; }
+    </style>
+</h:head>
+<h:body>
+    <div class="page">
+        <p:panel header="My Complaint Dashboard">
+            <div class="stat-grid">
+                <div class="stat-card">
+                    <div class="value">#{userDashboardBean.statistics.total}</div>
+                    <div class="label">Total</div>
+                </div>
+                <div class="stat-card">
+                    <div class="value">#{userDashboardBean.statistics.open}</div>
+                    <div class="label">Open</div>
+                </div>
+                <div class="stat-card">
+                    <div class="value">#{userDashboardBean.statistics.inProgress}</div>
+                    <div class="label">In Progress</div>
+                </div>
+                <div class="stat-card">
+                    <div class="value">#{userDashboardBean.statistics.waitingForUser}</div>
+                    <div class="label">Waiting for Student/Faculty</div>
+                </div>
+                <div class="stat-card">
+                    <div class="value">#{userDashboardBean.statistics.resolved}</div>
+                    <div class="label">Resolved</div>
+                </div>
+                <div class="stat-card">
+                    <div class="value">#{userDashboardBean.statistics.closed}</div>
+                    <div class="label">Closed</div>
+                </div>
+                <div class="stat-card">
+                    <div class="value">#{userDashboardBean.statistics.reopened}</div>
+                    <div class="label">Reopened</div>
+                </div>
+                <div class="stat-card" style="color:#b8860b;">
+                    <div class="value">#{userDashboardBean.slaSummary.atRisk}</div>
+                    <div class="label">My Complaints At Risk</div>
+                </div>
+                <div class="stat-card" style="color:#a33;">
+                    <div class="value">#{userDashboardBean.slaSummary.breached}</div>
+                    <div class="label">My Complaints Breached</div>
+                </div>
+            </div>
+
+            <div class="actions">
+                <a href="/user/raise-ticket.xhtml">Raise a Complaint</a>
+                <a href="/user/my-tickets.xhtml">My Complaints</a>
+                <a href="/user/notifications.xhtml">🔔 Notifications (#{notificationsBean.unreadCount})</a>
+            </div>
+        </p:panel>
+
+        <p:panel header="Track a Complaint" style="margin-top:1.5rem;">
+            <h:form id="searchForm">
+                <div class="search-row">
+                    <p:inputText value="#{ticketSearchBean.ticketId}" placeholder="HD-2026-000001"/>
+                    <p:commandButton value="Search" ajax="false" action="#{ticketSearchBean.search}"/>
+                </div>
+            </h:form>
+        </p:panel>
+
+        <p class="footer-link"><a href="/logout">Logout</a></p>
+    </div>
+</h:body>
+</html>

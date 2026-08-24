@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:p="primefaces">
+<h:head>
+    <title>College Complaint &amp; Asset Management - Notifications</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #f4f6f8; }
+        .page { max-width: 960px; margin: 2rem auto; }
+        .unread-row { font-weight: 600; background: #eef4ff; }
+        .footer-link { text-align: center; margin-top: 1.5rem; }
+    </style>
+</h:head>
+<h:body>
+    <div class="page">
+        <h:form id="notifForm">
+            <p:growl id="growl" showDetail="true"/>
+
+            <p:panel header="🔔 Notifications (#{notificationsBean.unreadCount} unread)">
+                <p:commandButton value="Mark All Read" action="#{notificationsBean.markAllRead}" ajax="false" style="margin-bottom:1rem;"/>
+
+                <p:dataTable value="#{notificationsBean.notifications}" var="n" emptyMessage="No notifications yet."
+                             rowStyleClass="#{n.read ? '' : 'unread-row'}">
+                    <p:column headerText="Title"><h:outputText value="#{n.title}"/></p:column>
+                    <p:column headerText="Message"><h:outputText value="#{n.message}"/></p:column>
+                    <p:column headerText="Complaint">
+                        <h:outputLink value="/supervisor/ticket-details.xhtml" rendered="#{not empty n.ticketId}">
+                            <f:param name="ticketId" value="#{n.ticketId}"/>
+                            #{n.ticketId}
+                        </h:outputLink>
+                    </p:column>
+                    <p:column headerText="Created"><h:outputText value="#{n.createdAt}"/></p:column>
+                    <p:column headerText="Action">
+                        <p:commandButton value="Mark Read" ajax="false" rendered="#{not n.read}"
+                                          action="#{notificationsBean.markRead(n.id)}"/>
+                    </p:column>
+                </p:dataTable>
+            </p:panel>
+
+            <p class="footer-link"><a href="/supervisor/dashboard.xhtml">Back to Dashboard</a></p>
+        </h:form>
+    </div>
+</h:body>
+</html>

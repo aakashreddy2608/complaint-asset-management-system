@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:p="primefaces">
+<h:head>
+    <title>College Complaint &amp; Asset Management - Locations</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #f4f6f8; }
+        .page { max-width: 1000px; margin: 1.5rem auto; }
+        .admin-nav { max-width: 1000px; margin: 0 auto; padding: 0.75rem 0; }
+        .admin-nav a { margin-right: 1rem; color: #2f6fed; text-decoration: none; font-size: 0.9rem; }
+    </style>
+</h:head>
+<h:body>
+    <div class="admin-nav">
+        <a href="/admin/dashboard.xhtml">Dashboard</a>
+        <a href="/admin/users.xhtml">Students / Faculty</a>
+        <a href="/admin/departments.xhtml">College Departments</a>
+        <a href="/admin/categories.xhtml">Complaint Categories</a>
+        <a href="/admin/asset-types.xhtml">Equipment Types</a>
+        <a href="/admin/locations.xhtml">Locations</a>
+        <a href="/admin/assets.xhtml">Equipment / Assets</a>
+        <a href="/admin/sla-rules.xhtml">SLA Rules</a>
+        <a href="/admin/tickets.xhtml">Complaints</a>
+        <a href="/admin/reports.xhtml">Reports</a>
+        <a href="/admin/audit.xhtml">Audit Logs</a>
+        <a href="/admin/notifications.xhtml">Notifications</a>
+        <a href="/admin/settings.xhtml">Settings</a>
+        <a href="/logout">Logout</a>
+    </div>
+
+    <div class="page">
+        <h:form id="locForm">
+            <input type="hidden" name="editId" value="#{adminLocationsBean.editId}"/>
+            <p:growl id="growl" showDetail="true"/>
+
+            <p:panel header="Locations">
+                <p:dataTable value="#{adminLocationsBean.locations}" var="l" emptyMessage="No locations yet.">
+                    <p:column headerText="Code"><h:outputText value="#{l.code}"/></p:column>
+                    <p:column headerText="Name"><h:outputText value="#{l.name}"/></p:column>
+                    <p:column headerText="Address"><h:outputText value="#{l.address}"/></p:column>
+                    <p:column headerText="Active"><h:outputText value="#{l.active}"/></p:column>
+                    <p:column headerText="Action">
+                        <h:link value="Edit" outcome="locations"><f:param name="editId" value="#{l.id}"/></h:link>
+                        <p:commandButton value="#{l.active ? 'Deactivate' : 'Activate'}" ajax="false"
+                                          action="#{adminLocationsBean.toggleActive(l.id)}" style="margin-left:.5rem;"/>
+                    </p:column>
+                </p:dataTable>
+            </p:panel>
+
+            <p:panel header="#{adminLocationsBean.editing ? 'Edit Location' : 'Create Location'}" style="margin-top:1.5rem;">
+                <h:panelGrid columns="2" cellpadding="6">
+                    <p:outputLabel value="Code"/>
+                    <p:inputText value="#{adminLocationsBean.draft.code}"/>
+                    <p:outputLabel value="Name"/>
+                    <p:inputText value="#{adminLocationsBean.draft.name}"/>
+                    <p:outputLabel value="Address"/>
+                    <p:inputText value="#{adminLocationsBean.draft.address}"/>
+                </h:panelGrid>
+                <p:commandButton value="Save" action="#{adminLocationsBean.save}" ajax="false" style="margin-top:.75rem;"/>
+                <p:commandButton value="Cancel / New" action="#{adminLocationsBean.cancelEdit}" ajax="false"
+                                  style="margin-left:.5rem;margin-top:.75rem;" immediate="true"/>
+            </p:panel>
+        </h:form>
+    </div>
+</h:body>
+</html>
